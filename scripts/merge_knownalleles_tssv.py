@@ -40,12 +40,9 @@ if __name__ == "__main__":
     output_file = args.output_file
 
     check_inputs(input_dir)
-    for s in os.listdir(input_dir):
-        s_dir = os.path.join(input_dir, s)
-        if not os.path.isdir(s_dir):
-            continue
-        forward = validate_tssv_results(os.path.join(s_dir, "R1"))
-        reverse = validate_tssv_results(os.path.join(s_dir, "R2"))
-        merged = merge_tssv_reverse_forward(forward, reverse)
-        os.makedirs(os.path.dirname(os.path.join(s_dir, output_file)), exist_ok=True)
-        merged.to_csv(os.path.join(s_dir, output_file), index=False)
+
+    forward = validate_tssv_results(os.path.join(input_dir, "R1"))
+    reverse = validate_tssv_results(os.path.join(input_dir, "R2"))
+    merged = merge_tssv_reverse_forward(forward, reverse)
+    os.makedirs(os.path.dirname(os.path.join(input_dir, output_file)), exist_ok=True)
+    merged.to_csv(os.path.join(input_dir, output_file), index=False)
