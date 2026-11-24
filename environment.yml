@@ -1,0 +1,14 @@
+# conda env create -f environment.yml
+# conda activate repeat-snakemake
+
+name: repeat-snakemake
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - minimap2
+  - samtools
+  - tssv
+  - snakemake=9.27
+  - pytest

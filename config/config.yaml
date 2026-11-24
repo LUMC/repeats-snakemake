@@ -1,0 +1,14 @@
+samples: config/samples.tsv
+
+results: results
+logs: logs
+
+ont:
+  enabled: true
+
+miseq:
+  enabled: true
+
+report:
+  multiqc: true
+  output: results/MultiQC/multiqc_report.html

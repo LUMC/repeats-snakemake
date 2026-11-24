@@ -1,0 +1,3 @@
+sample	platform	read1	read2
+S01	MiSeq	data/miseq/fastq/barcode01/125-6_HTT_Qx-5_9A_70_2_S75_L001_R1_001.fastq	data/miseq/fastq/barcode01/125-6_HTT_Qx-5_9A_70_2_S75_L001_R2_001.fastq
+S02	ONT	data/ont/fastq/fake_HTT.fastq
