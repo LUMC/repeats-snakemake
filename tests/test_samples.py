@@ -54,3 +54,16 @@ def test_ont_should_have_one_read(tmp_path):
 
     with pytest.raises(ValueError):
         validate_samplesheet(sample_file)
+
+def test_duplicate_sample_names(tmp_path):
+
+    sample_file = tmp_path / "samples.tsv"
+
+    sample_file.write_text(
+        "sample\tplatform\tread1\tread2\n"
+        "S01\tONT\tS01.fastq.gz\t\n"
+        "S01\tMiSeq\tS01_R1.fastq.gz\tS01_R2.fastq.gz\n"
+    )
+
+    with pytest.raises(ValueError):
+        validate_samplesheet(sample_file)

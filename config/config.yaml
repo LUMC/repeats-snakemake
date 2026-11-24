@@ -3,11 +3,15 @@ samples: config/samples.tsv
 results: results
 logs: logs
 
-ont:
-  enabled: true
+platforms:
+  ONT: true
+  MiSeq: true
 
 miseq:
-  enabled: true
+  quality_filtering:
+    enabled: true
+    quality_threshold: 20
+    minimum_length: 50
 
 report:
   multiqc: true
