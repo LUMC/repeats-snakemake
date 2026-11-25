@@ -7,8 +7,6 @@ channels:
   - bioconda
 dependencies:
   - python=3.12
-  - minimap2
   - samtools
-  - tssv
   - snakemake=9.27
   - pytest
