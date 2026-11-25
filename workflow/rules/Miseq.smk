@@ -91,7 +91,7 @@ rule run_TSSV:
     input:
         r1="results/{sample}/MiSeq/{sample}_R1_filtered.fastq.gz",
         r2="results/{sample}/MiSeq/{sample}_R2_filtered.fastq.gz",
-        lib="data/library.tsv"
+        lib="workflow/HTT_lib.tsv"
     output:
         tssv="results/{sample}/MiSeq/{sample}_tssv_results.txt",
         r1="results/{sample}/MiSeq/TSSV/R1/R1_filtered.json",
