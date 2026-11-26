@@ -8,6 +8,9 @@ step:
 """
 
 
+rule all:
+    expand("results/{sample}/MiSeq/{sample}_merged_knownalleles.csv", sample=MISEQ_READS.keys())
+
 rule miseq_fastqc:
 
     input:
@@ -102,6 +105,8 @@ rule run_TSSV:
         stderr="logs/{wildcards.sample}/{wildcards.sample}_miseq_tssv.err"
 
     threads: 4
+
+    container:
 
     shell:
         """
