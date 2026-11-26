@@ -7,11 +7,8 @@ platforms:
   ONT: true
   MiSeq: true
 
-miseq:
-  quality_filtering:
-    enabled: true
-    quality_threshold: 20
-    minimum_length: 50
+quality_filtering:
+  quality_threshold: 20
 
 report:
   multiqc: true

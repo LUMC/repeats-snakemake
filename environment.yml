@@ -10,3 +10,5 @@ dependencies:
   - samtools
   - snakemake=9.27
   - pytest
+  - peppy
+  - pytest-workflow

@@ -1,0 +1,15 @@
+- name: test-miseq-dryrun
+  tags:
+    - dryrun
+    - miseq
+  command: >
+    snakemake
+    --snakefile workflow/paired_ends/Snakefile
+    --workflow-profile test
+    --dry-run
+    --configfile config/config.yaml
+    --config pepfile=tests/data/test_miseq_sample.tsv
+
+
+
+
