@@ -1,5 +1,6 @@
-data/
-logs/
-results/
-tests/__pycache__/
+/data/
+/logs/
+/results/
 .pytest_cache
+__pycache__/
+.snakemake/

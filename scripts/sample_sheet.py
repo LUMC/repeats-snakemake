@@ -13,7 +13,7 @@ def validate_samplesheet(samplesheet):
         reader = csv.DictReader(handle, delimiter="\t")
         samples = list(reader)
 
-    required = {"sample", "platform", "read1", "read2"}
+    required = {"sample", "read"}
 
     if not required.issubset(reader.fieldnames or []):
         raise ValueError("Missing required columns")
@@ -25,20 +25,9 @@ def validate_samplesheet(samplesheet):
 
     for sample in samples:
 
-        platform = sample["platform"]
-        read1 = sample["read1"]
-        read2 = sample["read2"]
+        read = sample["read"]
 
-        if platform not in ["ONT", "MiSeq"]:
-            raise ValueError(f"Invalid platform: {platform}")
-
-        if not read1:
-            raise ValueError("Missing read1")
-
-        if platform == "ONT" and read2:
-            raise ValueError("ONT should have one input FASTQ")
-
-        if platform == "MiSeq" and not read2:
-            raise ValueError("MiSeq datarequires R1 and R2 FASTQ files")
+        if not read:
+            raise ValueError("Missing read")
 
     return samples
