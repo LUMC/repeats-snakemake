@@ -14,7 +14,8 @@ rule all:
     input:
         expand("results/{sample}/TSSV/knownalleles.csv", sample=samples.index),
         expand("results/{sample}/TSSV/summary.csv", sample=samples.index),
-        expand("results/{sample}/sequali/{sample}.json", sample=samples.index)
+        expand("results/{sample}/sequali/{sample}.json", sample=samples.index),
+        "results/multiqc_report.html"
 
 
 rule sequali:
@@ -30,8 +31,8 @@ rule sequali:
         containers['sequali']
 
     log:
-        stdout="logs/sequali/{sample}.log",
-        stderr="logs/sequali/{sample}.log"
+        stdout="logs/{sample}/sequali.log",
+        stderr="logs/{sample}/sequali.err"
 
     shell:
         """
@@ -39,7 +40,7 @@ rule sequali:
             --threads {threads} \
             --html {output.html} \
             --json {output.json} \
-            {input.R} > {log} 2>&1
+            {input.R} > {log.stdout} 2> {log.stderr}
         """
 
 
@@ -82,12 +83,13 @@ rule fastp:
 rule run_TSSV:
     input:
         R="results/{sample}/{sample}_filtered.fastq",
+        lib="workflow/lib/HTT_lib.tsv"
     output:
         tssv="results/{sample}/{sample}_tssv_results.txt",
         alleles="results/{sample}/TSSV/knownalleles.csv",
         summary="results/{sample}/TSSV/summary.csv",
     params:
-        lib="workflow/HTT_lib.tsv"
+        output_dir="results/{sample}/TSSV"
 
     log:
         stdout="logs/{sample}/{sample}_tssv.out",
@@ -101,12 +103,10 @@ rule run_TSSV:
     shell:
         """
         mkdir -p logs/{wildcards.sample}
-        # Avoid TSSV error: outout folder exsiting
         rm -rf results/{wildcards.sample}/TSSV
-        mkdir -p results/{wildcards.sample}/TSSV
 
-        tssv "${input.R}" "${params.lib}" -j -d "results/{wildcards.sample}/TSSV/" > {log.stdout} 2> {log.stderr}
-
+        tssv "{input.R}" "{input.lib}" -j -r "{output.tssv}" \
+            -d "results/{wildcards.sample}/TSSV/" > {log.stdout} 2> {log.stderr}
         """
 
 rule multiqc:
@@ -117,7 +117,7 @@ rule multiqc:
         expand("results/{sample}/TSSV/knownalleles.csv", sample=samples.index),
         expand("results/{sample}/TSSV/summary.csv", sample=samples.index),
     output:
-        html="results/qc/multiqc/multiqc_report.html"
+        html="results/multiqc_report.html"
 
     container:
         containers['multiqc']
@@ -128,7 +128,7 @@ rule multiqc:
 
     shell:
         """
-        mkdir -p results/qc/multiqc
+        mkdir -p results
         mkdir -p logs
-        multiqc results/*/sequali results/*/fastp -o results/qc/multiqc > {log.stdout} 2> {log.stderr}
+        multiqc {input} -o results > {log.stdout} 2> {log.stderr}
         """
