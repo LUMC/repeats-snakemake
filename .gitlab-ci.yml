@@ -1,0 +1,18 @@
+image: debian:bookworm-slim
+
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+
+before_script:
+  - apt update -y && apt install --no-install-recommends -y bsdmainutils ca-certificates git wget
+  - export MINICONDA=${HOME}/miniconda
+  - export PATH=${MINICONDA}/bin:${PATH}
+  - wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+  - bash Miniconda3-latest-Linux-x86_64.sh -b -f -p ${MINICONDA}
+  - conda config --set always_yes yes
+  - conda env create --file environment.yml
+  - source activate repeat-snakemake
+
+test:
+  script:
+    - pytest tests/ --kwd
