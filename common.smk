@@ -11,20 +11,15 @@ containers = {
 # functions to parse peppy config files
 import pandas as pd
 
-# Example sample sheet with columns: sample, platform (ont/illumina), r1, r2
+# Example sample sheet with columns: sample_name, read
 samples = (
     pd.read_csv(config["pepfile"], sep="\t")
-    .rename(columns={"sample_name": "sample"})
     .set_index("sample", drop=False)
 )
 
-def get_sample_input(wildcards, pair):
+def get_sample_input(wildcards):
     row = samples.loc[wildcards.sample]
-    if row["platform"].lower() == "miseq":
-        if pair == "R1":
-            return [row["read1"]]
-        if pair == "R2":
-            return [row["read2"]]
+    return [row["read"]]
 
 
 
