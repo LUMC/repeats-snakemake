@@ -82,7 +82,7 @@ rule fastp:
 rule run_TSSV:
     input:
         R="results/{sample}/{sample}_filtered.fastq",
-        lib="workflow/lib/HTT_lib.tsv"
+        lib=config.get("tssv_lib", "workflow/lib/HTT_lib.tsv")
     output:
         tssv="results/{sample}/{sample}_tssv_results.txt",
         alleles="results/{sample}/TSSV/knownalleles.csv",
