@@ -1,16 +1,26 @@
-- name: test-miseq-dryrun
+- name: test-dryrun
   tags:
     - dryrun
-    - miseq
   command: >
     snakemake
     --snakefile Snakefile
-    --workflow-profile test
     --dry-run
     --configfile config/config.yaml
-    --config pepfile=tests/data/test_one_sample.tsv
+    --config pepfile=tests/data/test_one_sample.tsv tssv_lib=tests/config/lib.tsv
 
-
-
+- name: test-single-end-execute
+  tags:
+    - single-end
+  command: >
+    snakemake
+    --cores 2
+    --snakefile Snakefile
+    --use-apptainer
+    --configfile config/config.yaml
+    --config pepfile=tests/data/test_one_sample.tsv tssv_lib=tests/config/lib.tsv
+  files:
+    - path: results/S01/sequali/S01.json
+    - path: results/S01/TSSV/knownalleles.csv
+    - path: results/multiqc_report.html
 
 

@@ -7,11 +7,10 @@ containers = {
         "multiqc": "docker://quay.io/biocontainers/multiqc:1.31--pyhdfd78af_0",
 }
 
-
 # functions to parse peppy config files
 import pandas as pd
 
-# Example sample sheet with columns: sample_name, read
+# Example sample sheet with columns: sample, read
 samples = (
     pd.read_csv(config["pepfile"], sep="\t")
     .set_index("sample", drop=False)

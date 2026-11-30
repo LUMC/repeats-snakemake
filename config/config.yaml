@@ -1,4 +1,5 @@
-samples: config/samples.tsv
+pepfile: config/samples.tsv
+tssv_lib: workflow/lib/HTT_lib.tsv
 
 results: results
 logs: logs
