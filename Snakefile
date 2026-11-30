@@ -1,7 +1,6 @@
 """
-Rule for running FastQC on MiSeq reads.
-step:
-    - Quality check with FastQC
+steps:
+    - Quality check with Sequali
     - Quality control/filter with Fastp
     - Run TSSV on reads
     - Multiqc
@@ -130,5 +129,7 @@ rule multiqc:
         """
         mkdir -p results
         mkdir -p logs
-        multiqc {input} -o results > {log.stdout} 2> {log.stderr}
+        rm -f results/multiqc_report*.html
+        rm -rf results/multiqc_data*
+        multiqc {input} -o results --force > {log.stdout} 2> {log.stderr}
         """
