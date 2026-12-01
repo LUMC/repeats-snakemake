@@ -84,7 +84,7 @@ rule run_TSSV:
         R="results/{sample}/{sample}_filtered.fastq",
         lib=config.get("tssv_lib", "workflow/lib/HTT_lib.tsv")
     output:
-        tssv="results/{sample}/{sample}_tssv_results.txt",
+        tssv="results/{sample}/{sample}_summary.json",
         alleles="results/{sample}/TSSV/knownalleles.csv",
         summary="results/{sample}/TSSV/summary.csv",
     params:
