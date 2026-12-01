@@ -11,9 +11,9 @@ include:"common.smk"
 
 rule all:
     input:
-        expand("results/{sample}/TSSV/knownalleles.csv", sample=samples.index),
-        expand("results/{sample}/TSSV/summary.csv", sample=samples.index),
-        expand("results/{sample}/sequali/{sample}.json", sample=samples.index),
+        expand("results/{sample}/TSSV/knownalleles.csv", sample=samples),
+        expand("results/{sample}/TSSV/summary.csv", sample=samples),
+        expand("results/{sample}/sequali/{sample}.json", sample=samples),
         "results/multiqc_report.html"
 
 
