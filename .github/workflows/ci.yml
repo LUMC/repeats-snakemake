@@ -53,7 +53,19 @@ jobs:
         if: steps.conda-cache.outputs.cache-hit != 'true'
 
       - name: Install apptainer
-        run: sudo apt update && sudo apt install -y apptainer
+        uses: eWaterCycle/setup-apptainer@v3
+        with:
+          apptainer-version: latest
+
+      - name: Cache singularity images
+        uses: actions/cache@v3
+        env:
+          # Increase this value to manually invalidate the cache
+          CACHE_NUMBER: 1
+        with:
+          path:
+            ~/.singularity/cache/snakemake
+          key: singularity-${{ hashFiles('**/common.smk') }}-${{ env.CACHE_NUMBER }}
 
       - name: Run test in conda environment
         run: >-
