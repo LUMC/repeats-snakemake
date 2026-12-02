@@ -53,9 +53,7 @@ jobs:
         if: steps.conda-cache.outputs.cache-hit != 'true'
 
       - name: Install apptainer
-        uses: eWaterCycle/setup-apptainer@v2
-        with:
-          apptainer-version: 1.6.0
+        run: apt update && apt install apptainer -y
 
       - name: Run test in conda environment
         run: >-
