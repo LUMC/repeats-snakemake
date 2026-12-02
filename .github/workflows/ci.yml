@@ -53,7 +53,7 @@ jobs:
         if: steps.conda-cache.outputs.cache-hit != 'true'
 
       - name: Install apptainer
-        run: apt update && apt install apptainer -y
+        run: sudo apt update && sudo apt install -y apptainer
 
       - name: Run test in conda environment
         run: >-
