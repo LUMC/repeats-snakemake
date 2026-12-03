@@ -14,7 +14,6 @@ if (!file.exists(input_file)) {
   stop("Input file not found: ", input_file)
 }
 
-# Generate output filename by replacing .tsv with .png
 output_file <- sub("\\.tsv$", ".png", input_file)
 
 # Read allele data
