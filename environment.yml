@@ -12,3 +12,5 @@ dependencies:
   - pytest
   - peppy
   - pytest-workflow
+  - r-base
+  - r-tidyverse
