@@ -169,13 +169,14 @@ def extract_markers(input_folder):
 
 def sort_tssv(input_folder, output_folder):
     for marker in extract_markers(input_folder):
-        os.makedirs(os.path.join(output_folder, marker), exist_ok=True)
+        output_marker_folder = os.path.join(output_folder, marker)
+        os.makedirs(output_marker_folder, exist_ok=True)
         # sort TSSV results for repeat units by length
         repeat_units_df = sort_repeat_units(input_folder, marker)
-        write_output(repeat_units_df, os.path.join(output_folder, f"{marker}_repeat_units.tsv"))
+        write_output(repeat_units_df, os.path.join(output_marker_folder, f"{marker}_repeat_units.tsv"))
 
         top_structures_df = sort_top_structures(input_folder, marker)
-        write_output(top_structures_df, os.path.join(output_folder, f"{marker}_top_structures.tsv"))
+        write_output(top_structures_df, os.path.join(output_marker_folder, f"{marker}_top_structures.tsv"))
 
 
 if __name__ == "__main__":
