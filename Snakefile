@@ -11,10 +11,10 @@ include:"common.smk"
 
 rule all:
     input:
-        expand("results/{sample}/TSSV/knownalleles.csv", sample=samples),
-        expand("results/{sample}/TSSV/summary.csv", sample=samples),
+        expand("results/{sample}/TSSV", sample=samples),
         expand("results/{sample}/sequali/{sample}.json", sample=samples),
-        "results/multiqc_report.html"
+        "results/multiqc_report.html",
+        get_plot_outputs,
 
 
 rule sequali:
@@ -85,10 +85,7 @@ rule run_TSSV:
         lib=config.get("tssv_lib", "workflow/lib/HTT_lib.tsv")
     output:
         tssv="results/{sample}/{sample}_summary.json",
-        alleles="results/{sample}/TSSV/knownalleles.csv",
-        summary="results/{sample}/TSSV/summary.csv",
-    params:
-        output_dir="results/{sample}/TSSV"
+        tssv_dir=directory("results/{sample}/TSSV"),
 
     log:
         stdout="logs/{sample}/{sample}_tssv.out",
@@ -108,13 +105,54 @@ rule run_TSSV:
             -d "results/{wildcards.sample}/TSSV/" > {log.stdout} 2> {log.stderr}
         """
 
+
+# Markers are only known after TSSV finishes, add the checkpoint to keep track of the outputs for plots
+checkpoint sort_tssv_outputs:
+    input:
+        "results/{sample}/TSSV"
+    output:
+        directory("results/{sample}/plots")
+
+    log:
+        stdout="logs/{sample}/{sample}_sort_tssv_outputs.out",
+        stderr="logs/{sample}/{sample}_sort_tssv_outputs.err"
+
+    shell:
+        """
+        python scripts/sort_tssv_outputs.py {input} {output} > {log.stdout} 2> {log.stderr}
+        """
+
+
+rule plot_tssv_outputs:
+    input:
+        units="results/{sample}/plots/{marker}/{marker}_repeat_units.tsv",
+        structures="results/{sample}/plots/{marker}/{marker}_top_structures.tsv"
+    output:
+        units="results/{sample}/plots/{marker}/{marker}_repeat_units.png",
+        structures="results/{sample}/plots/{marker}/{marker}_top_structures.png",
+        breaks="results/{sample}/plots/{marker}/{marker}_top_structures_breaks.png"
+
+    log:
+        stdout="logs/{sample}/{marker}_plot_tssv_outputs.out",
+        stderr="logs/{sample}/{marker}_plot_tssv_outputs.err"
+
+    container:
+        containers['r']
+
+    shell:
+        """
+        Rscript scripts/plot_units_distribution.R {input.units} > {log.stdout} 2> {log.stderr}
+        Rscript scripts/plot_top_structures.R {input.structures} >> {log.stdout} 2>> {log.stderr}
+        Rscript scripts/plot_breaks.R {input.structures} >> {log.stdout} 2>> {log.stderr}
+        """
+
+
 rule multiqc:
     #placeholder for MultiQC rule
     input:
         expand("results/{sample}/sequali/{sample}.json", sample=samples.index),
         expand("results/{sample}/{sample}_fastp.json", sample=samples.index),
-        expand("results/{sample}/TSSV/knownalleles.csv", sample=samples.index),
-        expand("results/{sample}/TSSV/summary.csv", sample=samples.index),
+        expand("results/{sample}/TSSV", sample=samples.index),
     output:
         html="results/multiqc_report.html"
 

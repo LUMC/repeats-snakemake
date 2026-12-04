@@ -5,6 +5,7 @@ containers = {
         'fastp': 'docker://biocontainers/fastp:v0.20.1_cv1',
         'seqkit': 'docker://quay.io/biocontainers/seqkit:2.14.0--hb192632_0 ',
         "multiqc": "docker://quay.io/biocontainers/multiqc:1.31--pyhdfd78af_0",
+        "r": "docker://rocker/tidyverse:latest",
 }
 
 pepfile: config["pepfile"]
@@ -14,3 +15,21 @@ samples = pep.sample_table["sample_name"]
 
 def get_sample_input(wildcards):
     return pep.sample_table.loc[wildcards.sample, "read"]
+
+
+
+def get_plot_outputs(wildcards):
+    """Plot targets for every sample/marker found by the sort_tssv_outputs checkpoint."""
+    targets = []
+    for sample in samples:
+        plots_dir = checkpoints.sort_tssv_outputs.get(sample=sample).output[0]
+        markers = glob_wildcards(
+            os.path.join(plots_dir, "{marker}", "{marker}_top_structures.tsv")
+        ).marker
+        targets += expand(
+            "results/{sample}/plots/{marker}/{marker}_{plot}.png",
+            sample=sample,
+            marker=markers,
+            plot=["repeat_units", "top_structures", "top_structures_breaks"],
+        )
+    return targets
