@@ -1,6 +1,6 @@
 """
 steps:
-    - Quality check with Sequali
+    - Quality check with FastQC
     - Quality control/filter with Fastp
     - Run TSSV on reads
     - Multiqc
@@ -12,10 +12,35 @@ include:"common.smk"
 rule all:
     input:
         expand("results/{sample}/TSSV", sample=samples),
-        expand("results/{sample}/fastqc/{sample}_fastqc.html", sample=samples),
+        expand("results/{sample}/fastqc/{sample}_fastqc/summary.txt", sample=samples),
         expand("results/{sample}/sequali/{sample}.json", sample=samples),
         "results/multiqc_report.html",
         get_plot_outputs,
+
+
+rule fastqc:
+    input:
+        R=lambda wildcards: get_sample_input(wildcards),
+    output:
+        summary="results/{sample}/fastqc/{sample}_fastqc/summary.txt"
+
+    log:
+        stdout="logs/{sample}/fastqc.out",
+        stderr="logs/{sample}/fastqc.err"
+
+    threads: 2
+
+    container:
+        containers['fastqc']
+
+    shell:
+        """
+        fastqc {input.R} --outdir=results/{wildcards.sample}/fastqc >> {log.stdout} 2>> {log.stderr}
+        unzip -p \
+            results/{wildcards.sample}/fastqc/{wildcards.sample}_fastqc.zip \
+            {wildcards.sample}_fastqc/summary.txt \
+            > {output.summary}
+        """
 
 
 rule sequali:
