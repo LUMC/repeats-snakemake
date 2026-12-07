@@ -27,19 +27,25 @@ if (!all(required_columns %in% colnames(allele_data))) {
        paste(required_columns, collapse = ", "))
 }
 
-# Filtering out reads<2 otherwise too many noises
-length_i <- allele_data %>%
-  filter(reads >= 2) %>%
-  group_by(repeat_units, allele_type) %>%
-  summarise(n = sum(reads), .groups = "drop") %>%
-  rename(
-    repeat_units_by_length = repeat_units,
-    status = allele_type
-  )
+if (nrow(allele_data) == 0) {
+  p_length <- ggplot() +
+    annotate("text", x = 0, y = 0, label = "No repeat-length data found") +
+    theme_void() +
+    labs(title = "Combined repeat-length distribution")
+} else {
+  # Filtering out reads<2 otherwise too many noises
+  length_i <- allele_data %>%
+    filter(reads >= 2) %>%
+    group_by(repeat_units, allele_type) %>%
+    summarise(n = sum(reads), .groups = "drop") %>%
+    rename(
+      repeat_units_by_length = repeat_units,
+      status = allele_type
+    )
 
-# Plot
-if (nrow(length_i) > 0) {
-
+  if (nrow(length_i) == 0) {
+    stop("No repeat-length data with at least 2 reads found in input file.")
+  }
   p_length <- ggplot(
     length_i,
     aes(x = repeat_units_by_length, y = n, fill = status)
@@ -62,8 +68,6 @@ if (nrow(length_i) > 0) {
       fill = "Status"
     )
 
-} else {
-  stop("No repeat-length data with at least 2 reads found in input file.")
 }
 
 ggsave(

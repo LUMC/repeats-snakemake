@@ -66,7 +66,7 @@ def sort_repeat_units(input_folder, marker):
         })
 
     return (
-        pd.DataFrame(results)
+        pd.DataFrame(results, columns=["repeat_units", "reads", "allele_type"])
         .sort_values(by="reads", ascending=False)
         .reset_index(drop=True)
     )
@@ -151,6 +151,8 @@ def sort_top_structures(input_folder, marker):
 
         results.append(result)
 
+    if not results:
+        return pd.DataFrame(columns=["units", "reads", "motif_counts"])
     return pd.DataFrame(results).fillna("")
 
 
