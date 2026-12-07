@@ -19,13 +19,14 @@ def get_sample_input(wildcards):
 
 
 def get_plot_outputs(wildcards):
-    """Plot targets for every sample/marker found by the sort_tssv_outputs checkpoint."""
+    """Plot targets for each marker produced by TSSV."""
     targets = []
     for sample in samples:
-        plots_dir = checkpoints.sort_tssv_outputs.get(sample=sample).output[0]
-        markers = glob_wildcards(
-            os.path.join(plots_dir, "{marker}", "{marker}_top_structures.tsv")
-        ).marker
+        tssv_dir = checkpoints.run_TSSV.get(sample=sample).output.tssv_dir
+        # Scan TSSV output folder for markers
+        markers = sorted(
+            entry.name for entry in os.scandir(tssv_dir) if entry.is_dir()
+        )
         targets += expand(
             "results/{sample}/plots/{marker}/{marker}_{plot}.png",
             sample=sample,

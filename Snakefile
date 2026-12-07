@@ -12,6 +12,7 @@ include:"common.smk"
 rule all:
     input:
         expand("results/{sample}/TSSV", sample=samples),
+        expand("results/{sample}/fastqc/{sample}_fastqc.html", sample=samples),
         expand("results/{sample}/sequali/{sample}.json", sample=samples),
         "results/multiqc_report.html",
         get_plot_outputs,
@@ -79,7 +80,7 @@ rule fastp:
             > {log.stdout} 2> {log.stderr}
         """
 
-rule run_TSSV:
+checkpoint run_TSSV:
     input:
         R="results/{sample}/{sample}_filtered.fastq",
         lib=config.get("tssv_lib", "workflow/lib/HTT_lib.tsv")
@@ -106,20 +107,24 @@ rule run_TSSV:
         """
 
 
-# Markers are only known after TSSV finishes, add the checkpoint to keep track of the outputs for plots
-checkpoint sort_tssv_outputs:
+# Sort each marker discovered after the TSSV checkpoint.
+rule sort_tssv_outputs:
     input:
-        "results/{sample}/TSSV"
+        lambda wildcards: checkpoints.run_TSSV.get(sample=wildcards.sample).output.tssv_dir
     output:
-        directory("results/{sample}/plots")
+        units="results/{sample}/plots/{marker}/{marker}_repeat_units.tsv",
+        structures="results/{sample}/plots/{marker}/{marker}_top_structures.tsv"
+    params:
+        plots_dir="results/{sample}/plots"
 
     log:
-        stdout="logs/{sample}/{sample}_sort_tssv_outputs.out",
-        stderr="logs/{sample}/{sample}_sort_tssv_outputs.err"
+        stdout="logs/{sample}/{marker}_sort_tssv_outputs.out",
+        stderr="logs/{sample}/{marker}_sort_tssv_outputs.err"
 
     shell:
         """
-        python scripts/sort_tssv_outputs.py {input} {output} > {log.stdout} 2> {log.stderr}
+        python scripts/sort_tssv_outputs.py {input:q} {params.plots_dir:q} \
+            --marker {wildcards.marker:q} > {log.stdout:q} 2> {log.stderr:q}
         """
 
 

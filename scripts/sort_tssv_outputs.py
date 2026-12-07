@@ -160,31 +160,22 @@ def write_output(df, output_path):
     df.to_csv(output_path, sep="\t", index=False)
 
 
-def extract_markers(input_folder):
-    # Markers are the subfolders eg, HTT, in results/TSSV/HTT
-    markers = []
-    for entry in os.listdir(input_folder):
-        if os.path.isdir(os.path.join(input_folder, entry)):
-            markers.append(entry)
-    return markers
+def sort_tssv(input_folder, output_folder, marker):
+    output_marker_folder = os.path.join(output_folder, marker)
+    os.makedirs(output_marker_folder, exist_ok=True)
 
+    repeat_units_df = sort_repeat_units(input_folder, marker)
+    write_output(repeat_units_df, os.path.join(output_marker_folder, f"{marker}_repeat_units.tsv"))
 
-def sort_tssv(input_folder, output_folder):
-    for marker in extract_markers(input_folder):
-        output_marker_folder = os.path.join(output_folder, marker)
-        os.makedirs(output_marker_folder, exist_ok=True)
-        # sort TSSV results for repeat units by length
-        repeat_units_df = sort_repeat_units(input_folder, marker)
-        write_output(repeat_units_df, os.path.join(output_marker_folder, f"{marker}_repeat_units.tsv"))
-
-        top_structures_df = sort_top_structures(input_folder, marker)
-        write_output(top_structures_df, os.path.join(output_marker_folder, f"{marker}_top_structures.tsv"))
+    top_structures_df = sort_top_structures(input_folder, marker)
+    write_output(top_structures_df, os.path.join(output_marker_folder, f"{marker}_top_structures.tsv"))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Manipulate TSSV outputs into a .tsv file for R plots")
     parser.add_argument("input_folder", help="Input TSSV results folder")
     parser.add_argument("output_folder", help="Output TSV file")
+    parser.add_argument("--marker", help="Process only this marker")
     args = parser.parse_args()
 
-    sort_tssv(args.input_folder, args.output_folder)
+    sort_tssv(args.input_folder, args.output_folder, args.marker)
