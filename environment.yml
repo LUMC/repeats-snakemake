@@ -14,3 +14,5 @@ dependencies:
   - pytest-workflow
   - r-base
   - r-tidyverse
+  - pip:
+    - typst
