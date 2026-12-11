@@ -181,7 +181,6 @@ rule report:
     input:
         template="scripts/report.typ",
         qc_summary="results/{sample}/fastqc/{sample}_fastqc/summary.txt",
-        plots=get_sample_plot_outputs,
     output:
         pdf="results/{sample}/report/report.pdf"
     params:
