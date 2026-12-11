@@ -1,5 +1,5 @@
 import pytest
-from scripts.parse_newalleles import Motif, parse_allele, Allele
+from scripts.parse_newalleles import describe
 
 alleles = [
     ("ATAT", [], "ATAT(1)"),
@@ -26,7 +26,6 @@ alleles = [
 ]
 
 @pytest.mark.parametrize("sequence, motifs, expected", alleles)
-def test_allele(sequence: str, motifs: list[str], expected: str) -> None:
-    motif_objects = [Motif(m) for m in motifs]
-    result = parse_allele(sequence, motif_objects)
-    assert str(result) == expected
+def test_describe(sequence: str, motifs: list[str], expected: str) -> None:
+    result = describe(sequence, motifs)
+    assert result == expected

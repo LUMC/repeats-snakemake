@@ -7,7 +7,7 @@ from collections.abc import Iterator
 import os
 import pandas as pd
 import re
-from parse_newalleles import Motif, parse_allele
+from parse_newalleles import describe
 
 
 PATTERN = r"(?P<motif>[A-Z]+)\((?P<count>\d+)\)"
@@ -45,7 +45,7 @@ def write_output(df: pd.DataFrame, output_path: str) -> None:
 
 
 
-def process_tssv(input_folder: str, output_folder: str, marker: str, motifs: list[Motif]) -> None:
+def process_tssv(input_folder: str, output_folder: str, marker: str, motifs: list[str]) -> None:
     # Read knwonalleles and newalleles
     known_alleles = pd.read_csv(
         os.path.join(input_folder, "knownalleles.csv"), sep="\t"
@@ -57,7 +57,7 @@ def process_tssv(input_folder: str, output_folder: str, marker: str, motifs: lis
 
     parsed_alleles = []
     for allele, sequence in new_alleles[["allele", "allele"]].itertuples(index=False, name=None):
-        parsed_alleles.append((str(parse_allele(sequence, motifs))))
+        parsed_alleles.append((describe(sequence, motifs)))
     new_alleles["allele"] = parsed_alleles
 
 
@@ -92,7 +92,7 @@ def process_tssv(input_folder: str, output_folder: str, marker: str, motifs: lis
 
 
 
-def motifs_and_markers(lib_path: str) -> Iterator[tuple[str, list[Motif]]]:
+def motifs_and_markers(lib_path: str) -> Iterator[tuple[str, list[str]]]:
     with open(lib_path, "r") as f:
         for line in f:
             library_line = line.strip().split("\t")
@@ -105,7 +105,7 @@ def motifs_and_markers(lib_path: str) -> Iterator[tuple[str, list[Motif]]]:
                 for motif in motif_parts:
                     if motif.isalpha() and motif not in motifs:
                         motifs.append(motif)
-                yield marker, [Motif(m) for m in motifs]
+                yield marker, motifs
             else:
                 yield marker, []
 
