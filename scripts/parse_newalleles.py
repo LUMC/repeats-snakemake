@@ -2,18 +2,18 @@ import re
 
 
 class Motif:
-    def __init__(self, motif: str, repeats: int = 1) -> None:
-        self.motif = motif
+    def __init__(self, sequence: str, repeats: int = 1) -> None:
+        self.seq = sequence
         self.repeats = repeats
 
     def __str__(self) -> str:
-        return f"{self.motif}"
+        return f"{self.seq}"
 
     def segment(self) -> str:
         return f"{str(self)}({self.repeats})"
 
     def __len__(self) -> int:
-        return len(self.motif)
+        return len(self.seq)*self.repeats
 
 
 class Allele(list[Motif]):
@@ -23,22 +23,30 @@ class Allele(list[Motif]):
     def __str__(self) -> str:
         return "".join(motif.segment() for motif in self)
 
-    def find_motif(self, motif: Motif) -> list[int]:
-        m_index = []
-        for i, motif_in_allele in enumerate(self):
-            if str(motif_in_allele) == str(motif):
-
-                m_index.append(i)
-        return m_index
+"""
+def repeat_units(allele: str, motif: Motif) -> int:
+    # Get the sum of the repeated units for one sequence
+    pass
 
 
-def known_motifs(seq: str, motif: Motif) -> list[tuple[int, Motif]]:
-    results = []
-    for match in re.finditer(rf"({motif})+", seq):
-        count = len(match.group()) // len(str(motif))
-        results.append((match.start(), Motif(str(motif), count))) # MOTIF or count
+def motif_positions(allele: str, motif: Motif) -> list[tuple[int, int]]:
+    # Return a list of start and end positions for each occurrence of the motif
+    pass
 
-    return results
+
+def get_new_motifs(seq: str) -> list[Motif]:
+    # Obtain new motifs from the sequence that are not part of known motifs, useful for plots
+    pass
+"""
+
+
+def known_motifs(seq: str, motif: Motif) -> list[tuple[tuple[int, int], int]]:
+    matched_motifs = []
+    for match in re.finditer(rf"({str(motif)})+", seq):
+        repeats = len(match.group()) // len(str(motif))
+        matched_motifs.append(((match.start(), match.end()), repeats))
+
+    return matched_motifs
 
 
 def new_motifs(seq: str) -> list[tuple[int, Motif]]:
@@ -51,16 +59,18 @@ def new_motifs(seq: str) -> list[tuple[int, Motif]]:
 
 def parse_allele(sequence: str, motifs: list[Motif]) -> Allele:
     seq = sequence
-    indexed_motifs = []
+    indexed_motifs: list[tuple[int, Motif]] = []
 
     # Process known motifs
     for motif in motifs:
-        indexed_motifs.extend(known_motifs(seq, motif))
-        seq = seq.replace(str(motif), "-" * (len(motif)))
+        for (start, end), repeats in known_motifs(seq, motif):
+            seq = seq[:start] + "-" * (end - start) + seq[end:]
+            indexed_motifs.append((start, Motif(str(motif), repeats)))
+
     # Process unspecified motifs
     indexed_motifs.extend(new_motifs(seq))
 
-    # Sort by position
+    # Sort by start position
     indexed_motifs.sort(key=lambda x: x[0])
     parsed = [motif for _, motif in indexed_motifs]
     return Allele(parsed)
