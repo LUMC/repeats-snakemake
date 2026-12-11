@@ -176,6 +176,26 @@ rule plot_tssv_outputs:
         """
 
 
+rule report:
+    # placeholder for report generation rule
+    input:
+        template="scripts/report.typ",
+        qc_summary="results/{sample}/fastqc/{sample}_fastqc/summary.txt",
+        plots=get_sample_plot_outputs,
+    output:
+        pdf="results/{sample}/report/report.pdf"
+    params:
+        markers=lambda wildcards: json.dumps(get_sample_markers(wildcards)),
+    shell:
+        """
+        typst compile --root . \
+            --input sample={wildcards.sample:q} \
+            --input qc_summary=/{input.qc_summary:q} \
+            --input markers={params.markers:q} \
+            {input.template:q} {output.pdf:q}
+        """
+
+
 rule multiqc:
     #placeholder for MultiQC rule
     input:
