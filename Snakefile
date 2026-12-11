@@ -15,7 +15,7 @@ rule all:
         expand("results/{sample}/fastqc/{sample}_fastqc/summary.txt", sample=samples),
         expand("results/{sample}/sequali/{sample}.json", sample=samples),
         "results/multiqc_report.html",
-        get_plot_outputs,
+        get_processed_tssv_outputs,
 
 
 rule fastqc:
@@ -132,35 +132,34 @@ checkpoint run_TSSV:
         """
 
 
-# Sort each marker discovered after the TSSV checkpoint.
-rule sort_tssv_outputs:
+rule process_tssv_outputs:
     input:
         lambda wildcards: checkpoints.run_TSSV.get(sample=wildcards.sample).output.tssv_dir
     output:
-        units="results/{sample}/plots/{marker}/{marker}_repeat_units.tsv",
-        structures="results/{sample}/plots/{marker}/{marker}_top_structures.tsv"
+        units="results/{sample}/plots/{marker}/repeat_units.tsv",
+        structures="results/{sample}/plots/{marker}/top_structures.tsv"
     params:
+        tssv_lib=config.get("tssv_lib"),
         plots_dir="results/{sample}/plots"
 
     log:
-        stdout="logs/{sample}/{marker}_sort_tssv_outputs.out",
-        stderr="logs/{sample}/{marker}_sort_tssv_outputs.err"
+        stdout="logs/{sample}/{marker}_process_tssv_outputs.out",
+        stderr="logs/{sample}/{marker}_process_tssv_outputs.err"
 
     shell:
         """
-        python scripts/sort_tssv_outputs.py {input:q} {params.plots_dir:q} \
-            --marker {wildcards.marker:q} > {log.stdout:q} 2> {log.stderr:q}
+        python scripts/process_tssv_outputs.py {params.tssv_lib:q} {input:q} {params.plots_dir:q} > {log.stdout:q} 2> {log.stderr:q}
         """
 
 
 rule plot_tssv_outputs:
     input:
-        units="results/{sample}/plots/{marker}/{marker}_repeat_units.tsv",
-        structures="results/{sample}/plots/{marker}/{marker}_top_structures.tsv"
+        units="results/{sample}/plots/{marker}/repeat_units.tsv",
+        structures="results/{sample}/plots/{marker}/top_structures.tsv"
     output:
-        units="results/{sample}/plots/{marker}/{marker}_repeat_units.png",
-        structures="results/{sample}/plots/{marker}/{marker}_top_structures.png",
-        breaks="results/{sample}/plots/{marker}/{marker}_top_structures_breaks.png"
+        units="results/{sample}/plots/{marker}/repeat_units.png",
+        structures="results/{sample}/plots/{marker}/top_structures.png",
+        breaks="results/{sample}/plots/{marker}/top_structures_breaks.png"
 
     log:
         stdout="logs/{sample}/{marker}_plot_tssv_outputs.out",
@@ -182,7 +181,7 @@ rule multiqc:
     input:
         expand("results/{sample}/sequali/{sample}.json", sample=samples.index),
         expand("results/{sample}/{sample}_fastp.json", sample=samples.index),
-        expand("results/{sample}/TSSV", sample=samples.index),
+        expand("results/{sample}/TSSV/", sample=samples.index),
     output:
         html="results/multiqc_report.html"
 
