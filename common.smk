@@ -29,9 +29,24 @@ def get_plot_outputs(wildcards):
             entry.name for entry in os.scandir(tssv_dir) if entry.is_dir()
         )
         targets += expand(
-            "results/{sample}/plots/{marker}/{marker}_{plot}.png",
+            "results/{sample}/plots/{marker}/{plot}.png",
             sample=sample,
             marker=markers,
             plot=["repeat_units", "top_structures", "top_structures_breaks"],
+        )
+    return targets
+
+def get_processed_tssv_outputs(wildcards):
+    targets = []
+    for sample in samples:
+        tssv_dir = checkpoints.run_TSSV.get(sample=sample).output.tssv_dir
+        markers = sorted(
+            entry.name for entry in os.scandir(tssv_dir) if entry.is_dir()
+        )
+        targets += expand(
+            "results/{sample}/plots/{marker}/{tsv}.tsv",
+            sample=sample,
+            marker=markers,
+            tsv=["repeat_units", "top_structures"],
         )
     return targets
