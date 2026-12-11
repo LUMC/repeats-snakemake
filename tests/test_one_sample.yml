@@ -22,16 +22,10 @@
     - path: results/S01/fastqc/S01_fastqc/summary.txt
     - path: results/S01/sequali/S01.json
     - path: results/S01/TSSV/knownalleles.csv
-    - path: results/S01/plots/fake_gene/fake_gene_repeat_units.tsv
-    - path: results/S01/plots/fake_gene/fake_gene_top_structures.tsv
-    - path: results/S01/plots/fake_gene/fake_gene_repeat_units.png
-    - path: results/S01/plots/fake_gene/fake_gene_top_structures.png
-    - path: results/S01/plots/fake_gene/fake_gene_top_structures_breaks.png
-    - path: results/S01/plots/gene2/gene2_repeat_units.tsv
-    - path: results/S01/plots/gene2/gene2_top_structures.tsv
-    - path: results/S01/plots/gene2/gene2_repeat_units.png
-    - path: results/S01/plots/gene2/gene2_top_structures.png
-    - path: results/S01/plots/gene2/gene2_top_structures_breaks.png
+    - path: results/S01/plots/fake_gene/repeat_units.tsv
+    - path: results/S01/plots/fake_gene/top_structures.tsv
+    - path: results/S01/plots/gene2/repeat_units.tsv
+    - path: results/S01/plots/gene2/top_structures.tsv
     - path: results/multiqc_report.html
 
 - name: mypy
