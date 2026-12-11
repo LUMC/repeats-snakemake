@@ -1,10 +1,12 @@
+from collections.abc import Mapping
+from typing import Any
 import csv
 from pathlib import Path
 
 
-def validate_samplesheet(samplesheet):
+def validate_samplesheet(fname: str) -> Any:
 
-    samplesheet = Path(samplesheet)
+    samplesheet = Path(fname)
 
     if not samplesheet.exists():
         raise FileNotFoundError(samplesheet)

@@ -16,3 +16,4 @@ dependencies:
   - r-tidyverse
   - pip:
     - typst
+    - mypy

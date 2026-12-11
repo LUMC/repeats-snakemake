@@ -34,4 +34,5 @@
     - path: results/S01/plots/gene2/gene2_top_structures_breaks.png
     - path: results/multiqc_report.html
 
-
+- name: mypy
+  command: mypy --strict --ignore-missing-imports scripts tests
