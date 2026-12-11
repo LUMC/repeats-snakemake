@@ -25,9 +25,8 @@ alleles = [
     ("ATAT", ["T", "TAT", "ATA"], "A(1)T(1)A(1)T(1)"),
 ]
 
-@pytest.mark.parametrize("allele", alleles)
-def test_allele(allele):
-    sequence, motifs, expected = allele
+@pytest.mark.parametrize("sequence, motifs, expected", alleles)
+def test_allele(sequence: str, motifs: list[str], expected: str) -> None:
     motif_objects = [MOTIF(m) for m in motifs]
     result = parse_allele(sequence, motif_objects)
     assert str(result) == expected

@@ -6,7 +6,7 @@ import argparse
 import os
 import pandas as pd
 
-def validate_tssv_results(dir_path):
+def validate_tssv_results(dir_path: str) -> str:
     if not os.path.isdir(dir_path):
         raise ValueError(f"Input directory '{dir_path}' does not exist")
     tssv_results = os.path.join(dir_path, "knownalleles.csv")
@@ -15,12 +15,12 @@ def validate_tssv_results(dir_path):
     return tssv_results
 
 
-def check_inputs(input_dir):
+def check_inputs(input_dir: str) -> None:
     if not os.path.isdir(input_dir):
         raise ValueError(f"Input directory '{input_dir}' does not exist")
 
 
-def merge_tssv_reverse_forward(forward, reverse):
+def merge_tssv_reverse_forward(forward: str, reverse: str) -> pd.Dataframe:
     print(f"Merging forward: {forward} and reverse: {reverse}")
     # read csv with header
     df_forward = pd.read_csv(forward, sep="\t", header=0)
