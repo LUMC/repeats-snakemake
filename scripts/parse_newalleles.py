@@ -42,40 +42,17 @@ def new_motifs(seq):
 
 
 def parse_allele(sequence, motifs):
-
     seq = sequence
     indexed_motifs = []
 
     # Process known motifs
-    for m in motifs:
-        indexed_motifs.extend(known_motifs(seq, m))
-        seq = seq.replace(str(m), "-" * (m.length() * m.repeats))
-
-    # Process leftover
+    for motif in motifs:
+        indexed_motifs.extend(known_motifs(seq, motif))
+        seq = seq.replace(str(motif), "-" * (motif.length() * motif.repeats))
+    # Process unspecified motifs
     indexed_motifs.extend(new_motifs(seq))
 
     # Sort by position
     indexed_motifs.sort(key=lambda x: x[0])
-
     parsed = [motif for _, motif in indexed_motifs]
-
     return ALLELE(parsed)
-
-
-
-if __name__ == "__main__":
-
-    sequence = "CCAGCAGTTTCAG"
-
-    motifs = [
-        MOTIF("CAG"),
-        MOTIF("CC")
-    ]
-
-    allele = parse_allele(sequence, motifs)
-
-    print(allele)
-
-    # Access individual motifs
-    for motif in allele:
-        print(motif.motif, motif.repeats)
