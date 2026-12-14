@@ -4,18 +4,15 @@ library(tidyverse)
 args <- commandArgs(trailingOnly = TRUE)
 
 if (length(args) != 2) {
-  stop("Usage: Rscript plot_repeat_units.R <input.tsv> <output_dir>")
+  stop("Usage: Rscript plot_units_distribution.R <input.tsv> <output.png>")
 }
 
 # Input tsv file
 input_file <- args[1]
-output_dir <- args[2]
-
+output_file <- args[2]
 if (!file.exists(input_file)) {
   stop("Input file not found: ", input_file)
 }
-
-output_file <- file.path(output_dir, sub("\\.tsv$", ".png", basename(input_file)))
 
 # Read allele data
 allele_data <- read_tsv(input_file, show_col_types = FALSE)
@@ -34,10 +31,7 @@ if (nrow(allele_data) == 0) {
     theme_void() +
     labs(title = "Combined repeat-length distribution")
 } else {
-  # Maybe move this filter in python preprocessing step
-  # Filtering out reads<2 otherwise too many noises
   length_i <- allele_data %>%
-    filter(reads >= 2) %>%
     group_by(repeat_units, allele_type) %>%
     summarise(n = sum(reads), .groups = "drop") %>%
     rename(
@@ -45,9 +39,6 @@ if (nrow(allele_data) == 0) {
       status = allele_type
     )
 
-  if (nrow(length_i) == 0) {
-    stop("No repeat-length data with at least 2 reads found in input file.")
-  }
   p_length <- ggplot(
     length_i,
     aes(x = repeat_units_by_length, y = n, fill = status)

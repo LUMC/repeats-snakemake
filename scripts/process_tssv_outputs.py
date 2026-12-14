@@ -79,7 +79,7 @@ def process_tssv(input_folder: str, output_folder: str, marker: str, motifs: lis
 
     write_output(
         repeat_units_df,
-        os.path.join(output_folder, marker, "repeat_units.tsv"))
+        os.path.join(output_folder, marker, "units_distribution.tsv"))
 
     # process top_structures
     top_structures_df = repeat_units_df.head(TOP_N)

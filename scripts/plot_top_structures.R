@@ -6,12 +6,12 @@ library(tidyverse)
 args <- commandArgs(trailingOnly = TRUE)
 
 if (length(args) != 2) {
-  stop("Usage: Rscript plot_top_structures.R <input.tsv> <output_dir>")
+  stop("Usage: Rscript plot_top_structures.R <input.tsv> <output.png>")
 }
 
 # Input TSV file
 input_file <- args[1]
-output_dir <- args[2]
+output_file <- args[2]
 
 if (!file.exists(input_file)) {
   stop("Input file not found: ", input_file)
@@ -19,9 +19,6 @@ if (!file.exists(input_file)) {
 
 # Check required columns
 required_columns <- c("allele", "reads", "allele_type")
-
-output_file <- file.path(output_dir, sub("\\.tsv$", ".png", basename(input_file)))
-
 
 top_struct <- read_tsv(
   input_file,

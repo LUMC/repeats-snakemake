@@ -15,7 +15,7 @@ rule all:
         expand("results/{sample}/fastqc/{sample}_fastqc/summary.txt", sample=samples),
         expand("results/{sample}/sequali/{sample}.json", sample=samples),
         "results/multiqc_report.html",
-        get_processed_tssv_outputs,
+        get_plot_outputs
 
 
 rule fastqc:
@@ -132,34 +132,36 @@ checkpoint run_TSSV:
         """
 
 
-rule process_tssv_outputs:
+rule parse_tssv_outputs:
     input:
-        lambda wildcards: checkpoints.run_TSSV.get(sample=wildcards.sample).output.tssv_dir
+        known=lambda wildcards: f"{checkpoints.run_TSSV.get(sample=wildcards.sample).output.tssv_dir}/{wildcards.marker}/knownalleles.csv",
+        new=lambda wildcards: f"{checkpoints.run_TSSV.get(sample=wildcards.sample).output.tssv_dir}/{wildcards.marker}/newalleles.csv",
     output:
-        units="results/{sample}/plots/{marker}/repeat_units.tsv",
-        structures="results/{sample}/plots/{marker}/top_structures.tsv"
+        units="results/{sample}/plots/{marker}/units_distribution.tsv",
+        structures="results/{sample}/plots/{marker}/top_structures.tsv",
+        breaks="results/{sample}/plots/{marker}/breaks_in_top_structures.tsv",
     params:
-        tssv_lib=config.get("tssv_lib"),
-        plots_dir="results/{sample}/plots"
-
+        plots_dir="results/{sample}/plots/",
+        marker=lambda wildcards: wildcards.marker,
+        tssv_lib=config.get("tssv_lib")
     log:
         stdout="logs/{sample}/{marker}_process_tssv_outputs.out",
-        stderr="logs/{sample}/{marker}_process_tssv_outputs.err"
-
+        stderr="logs/{sample}/{marker}_process_tssv_outputs.err",
     shell:
         """
-        python scripts/process_tssv_outputs.py {params.tssv_lib:q} {input:q} {params.plots_dir:q} > {log.stdout:q} 2> {log.stderr:q}
+        python scripts/parse_newalleles.py {input.known:q} {input.new:q} {params.tssv_lib} {params.marker:q} {params.plots_dir:q} > {log.stdout:q} 2> {log.stderr:q}
         """
 
 
 rule plot_tssv_outputs:
     input:
-        units="results/{sample}/plots/{marker}/repeat_units.tsv",
-        structures="results/{sample}/plots/{marker}/top_structures.tsv"
+        units="results/{sample}/plots/{marker}/units_distribution.tsv",
+        structures="results/{sample}/plots/{marker}/top_structures.tsv",
+        breaks="results/{sample}/plots/{marker}/breaks_in_top_structures.tsv"
     output:
-        units="results/{sample}/plots/{marker}/repeat_units.png",
+        units="results/{sample}/plots/{marker}/units_distribution.png",
         structures="results/{sample}/plots/{marker}/top_structures.png",
-        breaks="results/{sample}/plots/{marker}/top_structures_breaks.png"
+        breaks="results/{sample}/plots/{marker}/breaks_in_top_structures.png"
 
     log:
         stdout="logs/{sample}/{marker}_plot_tssv_outputs.out",
@@ -170,9 +172,9 @@ rule plot_tssv_outputs:
 
     shell:
         """
-        Rscript scripts/plot_units_distribution.R {input.units} > {log.stdout} 2> {log.stderr}
-        Rscript scripts/plot_top_structures.R {input.structures} >> {log.stdout} 2>> {log.stderr}
-        Rscript scripts/plot_breaks.R {input.structures} >> {log.stdout} 2>> {log.stderr}
+        Rscript scripts/plot_units_distribution.R {input.units} {output.units} > {log.stdout} 2> {log.stderr}
+        Rscript scripts/plot_top_structures.R {input.structures} {output.structures} >> {log.stdout} 2>> {log.stderr}
+        Rscript scripts/plot_breaks.R {input.breaks} {output.breaks} >> {log.stdout} 2>> {log.stderr}
         """
 
 

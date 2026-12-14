@@ -6,12 +6,12 @@ library(tidyverse)
 args <- commandArgs(trailingOnly = TRUE)
 
 if (length(args) != 2) {
-  stop("Usage: Rscript plot_breaks.R <input.tsv> <output_dir>")
+  stop("Usage: Rscript plot_breaks.R <input.tsv> <output.png>")
 }
 
 # Input TSV file
 input_file <- args[1]
-output_dir <- args[2]
+output_file <- args[2]
 
 if (!file.exists(input_file)) {
   stop("Input file not found: ", input_file)
@@ -19,8 +19,6 @@ if (!file.exists(input_file)) {
 
 # Check required columns
 required_columns <- c("allele", "known_motifs")
-
-output_file <- file.path(output_dir, sub("\\.tsv$", ".png", basename(input_file)))
 
 top_struct <- read_tsv(
   input_file,
@@ -34,8 +32,7 @@ if (nrow(top_struct) == 0) {
   p_empty <- ggplot() +
     annotate("text", x = 0, y = 0, label = "No repeat structures found") +
     theme_void() +
-    labs(title = "Break positions in top repeat structures") +
-    theme(plot.title = element_text(hjust = 0.5))
+    labs(title = "Break positions in top repeat structures")
   ggsave(output_file, p_empty, width = 9, height = 5, dpi = 300)
   quit(save = "no", status = 0)
 }
@@ -101,11 +98,10 @@ p_breaks <- ggplot(segments) +
   theme_bw() +
   theme(
     panel.grid.major.y = element_blank(),
-    panel.grid.minor.y = element_blank(),
-    plot.title = element_text(hjust = 0.5)
+    panel.grid.minor.y = element_blank()
   ) +
   labs(
-    title = "Break positions for top alleles in repeats",
+    title = "Break positions in repeats",
     x = "Position in repeats (unit number)",
     y = "Allele",
     fill = "Motif"

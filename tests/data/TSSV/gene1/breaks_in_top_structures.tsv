@@ -1,5 +1,5 @@
-allele	known_motifs	unknown_motifs
-ACG(20)ACC(1)AT(1)	ACG,ACC	AT
-ATTTTTT(1)	ACG,ACC	ATTTTTT
+allele	known_motifs
+ACG(20)ACC(1)AT(1)	ACG,ACC
+ATTTTTT(1)	ACG,ACC
 ACG(20)	ACG,ACC
-ACG(20)A(1)ACG(1)T(1)	ACG,ACC	T,A
+ACG(20)A(1)ACG(1)T(1)	ACG,ACC
