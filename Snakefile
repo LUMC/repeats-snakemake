@@ -24,16 +24,12 @@ rule fastqc:
         R=lambda wildcards: get_sample_input(wildcards),
     output:
         summary="results/{sample}/fastqc/{sample}_fastqc/summary.txt"
-
     log:
         stdout="logs/{sample}/fastqc.out",
         stderr="logs/{sample}/fastqc.err"
-
     threads: 2
-
     container:
         containers['fastqc']
-
     shell:
         """
         fastqc {input.R} --outdir=results/{wildcards.sample}/fastqc \
@@ -45,32 +41,6 @@ rule fastqc:
         """
 
 
-rule sequali:
-    input:
-        R=lambda wildcards: get_sample_input(wildcards),
-    output:
-        html="results/{sample}/sequali/{sample}.html",
-        json="results/{sample}/sequali/{sample}.json"
-
-    threads: 2
-
-    container:
-        containers['sequali']
-
-    log:
-        stdout="logs/{sample}/sequali.log",
-        stderr="logs/{sample}/sequali.err"
-
-    shell:
-        """
-        sequali \
-            --threads {threads} \
-            --html {output.html} \
-            --json {output.json} \
-            {input.R} > {log.stdout} 2> {log.stderr}
-        """
-
-
 rule fastp:
     input:
         R=lambda wildcards: get_sample_input(wildcards),
@@ -78,19 +48,14 @@ rule fastp:
         R="results/{sample}/{sample}_filtered.fastq",
         html="results/{sample}/{sample}_fastp.html",
         json="results/{sample}/{sample}_fastp.json"
-
     log:
         stdout="logs/{sample}/{sample}_fastp.out",
         stderr="logs/{sample}/{sample}_fastp.err"
-
     threads: 4
-
     container:
         containers['fastp']
-
     params:
         quality=config["quality_filtering"]["quality_threshold"],
-
     shell:
         """
         mkdir -p results/{wildcards.sample}
@@ -107,6 +72,7 @@ rule fastp:
             > {log.stdout} 2> {log.stderr}
         """
 
+
 checkpoint run_TSSV:
     input:
         R="results/{sample}/{sample}_filtered.fastq",
@@ -114,16 +80,12 @@ checkpoint run_TSSV:
     output:
         tssv="results/{sample}/{sample}_summary.json",
         tssv_dir=directory("results/{sample}/TSSV"),
-
     log:
         stdout="logs/{sample}/{sample}_tssv.out",
         stderr="logs/{sample}/{sample}_tssv.err"
-
     threads: 4
-
     container:
         containers['tssv']
-
     shell:
         """
         mkdir -p logs/{wildcards.sample}
@@ -242,14 +204,11 @@ rule multiqc:
         expand("results/{sample}/TSSV/", sample=samples.index),
     output:
         html="results/multiqc_report.html"
-
     container:
         containers['multiqc']
-
     log:
         stdout="logs/multiqc.out",
         stderr="logs/multiqc.err"
-
     shell:
         """
         mkdir -p results
