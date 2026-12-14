@@ -3,18 +3,19 @@ library(tidyverse)
 # Check input arguments
 args <- commandArgs(trailingOnly = TRUE)
 
-if (length(args) != 1) {
-  stop("Usage: Rscript plot_repeat_units.R <input.tsv>")
+if (length(args) != 2) {
+  stop("Usage: Rscript plot_repeat_units.R <input.tsv> <output_dir>")
 }
 
-# Input TSV file
+# Input tsv file
 input_file <- args[1]
+output_dir <- args[2]
 
 if (!file.exists(input_file)) {
   stop("Input file not found: ", input_file)
 }
 
-output_file <- sub("\\.tsv$", ".png", input_file)
+output_file <- file.path(output_dir, sub("\\.tsv$", ".png", basename(input_file)))
 
 # Read allele data
 allele_data <- read_tsv(input_file, show_col_types = FALSE)
