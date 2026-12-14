@@ -34,8 +34,8 @@ rule fastqc:
         fastqc {input.R} --outdir=results/{wildcards.sample}/fastqc \
             >> {log.stdout} 2>> {log.stderr}
         unzip -p \
-            results/{wildcards.sample}/fastqc/{wildcards.sample}_fastqc.zip \
-            {wildcards.sample}_fastqc/summary.txt \
+            results/{wildcards.sample}/fastqc/*_fastqc.zip \
+            "*/summary.txt" \
             > {output.summary}
         """
 
