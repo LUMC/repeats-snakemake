@@ -63,9 +63,8 @@ if (nrow(allele_data) == 0) {
     guides(fill = guide_legend(nrow = 2)) +
     labs(
       title = "Combined repeat-length distribution",
-      subtitle = paste("Input:", basename(input_file)),
       x = "Repeat units by length",
-      y = "Reads",
+      y = "Number of Reads",
       fill = "Status"
     )
 
