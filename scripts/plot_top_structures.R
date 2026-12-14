@@ -52,7 +52,7 @@ p_structures <- top_struct %>%
   ) +
   guides(fill = guide_legend(nrow = 2)) +
   labs(
-    title = "Top repeat structures",
+    title = "Top repeats structures",
     x = "Number of Reads",
     y = "Top Alleles",
     fill = "Status"

@@ -5,25 +5,29 @@ library(tidyverse)
 # Check input arguments
 args <- commandArgs(trailingOnly = TRUE)
 
-if (length(args) != 1) {
-  stop("Usage: Rscript plot_breaks.R <input.tsv>")
+if (length(args) != 2) {
+  stop("Usage: Rscript plot_breaks.R <input.tsv> <output_dir>")
 }
 
 # Input TSV file
 input_file <- args[1]
+output_dir <- args[2]
 
 if (!file.exists(input_file)) {
   stop("Input file not found: ", input_file)
 }
 
-output_file <- sub("\\.tsv$", "_breaks.png", input_file)
+# Check required columns
+required_columns <- c("allele", "known_motifs", "unknown_motifs")
+
+output_file <- file.path(output_dir, sub("\\.tsv$", ".png", basename(input_file)))
 
 top_struct <- read_tsv(
   input_file,
   col_types = cols(.default = col_character()),
   show_col_types = FALSE
 ) %>%
-  mutate(units = as.integer(units), rank = row_number())
+  mutate(rank = row_number())
 
 # Header-only input (no structures found): write a placeholder plot and stop
 if (nrow(top_struct) == 0) {
@@ -36,68 +40,74 @@ if (nrow(top_struct) == 0) {
   quit(save = "no", status = 0)
 }
 
-# Every <MOTIF>_positions column holds the positions of that motif (e.g. CAA_positions)
-position_cols <- grep("_positions$", names(top_struct), value = TRUE)
-if (length(position_cols) == 0) {
-  # No breaks at all: add an all-NA placeholder column so the pivot below works
-  top_struct$none_positions <- NA_character_
-  position_cols <- "none_positions"
+# Parse <MOTIF>(<COUNT>) tokens from each allele into contiguous unit intervals
+segments <- top_struct %>%
+  mutate(
+    known_list = str_split(coalesce(known_motifs, ""), ","),
+    tokens = str_extract_all(allele, "[A-Za-z]+\\(\\d+\\)")
+  ) %>%
+  unnest(tokens) %>%
+  mutate(
+    motif = sub("\\(\\d+\\)$", "", tokens),
+    count = as.integer(sub(".*\\((\\d+)\\)$", "\\1", tokens))
+  ) %>%
+  group_by(rank) %>%
+  mutate(
+    xmax = cumsum(count),
+    xmin = xmax - count
+  ) %>%
+  ungroup() %>%
+  rowwise() %>%
+  mutate(
+    is_known = motif %in% str_trim(known_list),
+    motif_group = if_else(is_known, motif, "Unknown")
+  ) %>%
+  ungroup()
+
+# Order y-axis top-to-bottom matching input row order
+y_order <- top_struct %>%
+  mutate(y_pos = rev(rank)) %>%
+  select(rank, allele, y_pos)
+
+segments <- segments %>%
+  left_join(y_order %>% select(rank, y_pos), by = "rank")
+
+# Distinct colours for known motifs; black for all unknown motifs
+known_motif_names <- sort(unique(segments$motif_group[segments$motif_group != "Unknown"]))
+motif_colours <- setNames(
+  scales::hue_pal()(max(length(known_motif_names), 1))[seq_along(known_motif_names)],
+  known_motif_names
+)
+if ("Unknown" %in% segments$motif_group) {
+  motif_colours <- c(motif_colours, Unknown = "black")
 }
 
-positions_long <- top_struct %>%
-  select(rank, all_of(position_cols)) %>%
-  pivot_longer(-rank, names_to = "motif", values_to = "pos") %>%
-  filter(!is.na(pos), pos != "") %>%
-  mutate(motif = sub("_positions$", "", motif))
-
-# "A" in a <MOTIF>_positions column marks the dominant motif of that structure
-dominant <- positions_long %>%
-  filter(pos == "A") %>%
-  select(rank, dominant_motif = motif)
-
-breaks_long <- positions_long %>%
-  filter(pos != "A") %>%
-  separate_rows(pos, sep = "[;,]") %>%
-  mutate(pos = as.integer(pos))
-
-rank_levels <- paste0("Top ", top_struct$rank)
-breaks_long <- breaks_long %>%
-  mutate(rank_label = factor(paste0("Top ", rank), levels = rev(rank_levels)))
-
-# Full-length bar coloured by the dominant motif, with the breaks drawn on top
-bars <- top_struct %>%
-  left_join(dominant, by = "rank") %>%
-  mutate(rank_label = factor(paste0("Top ", rank), levels = rev(rank_levels)))
-
-# Dominant motifs are always grey; other motifs get distinct colours
-dominant_motifs <- unique(dominant$dominant_motif)
-break_motifs <- setdiff(unique(breaks_long$motif), dominant_motifs)
-motif_colours <- c(
-  setNames(rep("grey85", length(dominant_motifs)), dominant_motifs),
-  setNames(scales::hue_pal()(max(length(break_motifs), 1))[seq_along(break_motifs)], break_motifs)
-)
-
-p_breaks <- ggplot() +
-  geom_col(
-    data = bars,
-    aes(x = units, y = rank_label, fill = dominant_motif),
-    width = 0.7
+p_breaks <- ggplot(segments) +
+  geom_rect(
+    aes(
+      xmin = xmin,
+      xmax = xmax,
+      ymin = y_pos - 0.35,
+      ymax = y_pos + 0.35,
+      fill = motif_group
+    )
   ) +
-  geom_tile(
-    data = breaks_long,
-    aes(x = pos - 0.5, y = rank_label, fill = motif),
-    width = 1, height = 0.7
+  scale_y_continuous(
+    breaks = y_order$y_pos,
+    labels = y_order$allele
   ) +
+  scale_x_continuous(expand = expansion(mult = c(0.01, 0.05))) +
+  scale_fill_manual(values = motif_colours, breaks = names(motif_colours)) +
   theme_bw() +
   theme(
     panel.grid.major.y = element_blank(),
+    panel.grid.minor.y = element_blank(),
     plot.title = element_text(hjust = 0.5)
   ) +
-  scale_fill_manual(values = motif_colours) +
   labs(
-    title = "Break positions in top repeat structures",
-    x = "Position in repeat (unit number)",
-    y = "Top structures",
+    title = "Break positions for top alleles in repeats",
+    x = "Position in repeats (unit number)",
+    y = "Allele",
     fill = "Motif"
   )
 

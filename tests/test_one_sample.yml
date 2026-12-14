@@ -39,10 +39,12 @@
     mkdir -p results/plots/gene1
     Rscript scripts/plot_units_distribution.R tests/data/TSSV/gene1/units_distribution.tsv results/plots/gene1
     Rscript scripts/plot_top_structures.R tests/data/TSSV/gene1/top_structures.tsv results/plots/gene1
+    Rscript scripts/plot_breaks.R tests/data/TSSV/gene1/breaks_in_top_structures.tsv results/plots/gene1
     "
   files:
     - path: results/plots/gene1/units_distribution.png
     - path: results/plots/gene1/top_structures.png
+    - path: results/plots/gene1/breaks_in_top_structures.png
 
 - name: test-plots-empty-input
   tags:
@@ -52,7 +54,9 @@
     mkdir -p results/plots/gene2
     Rscript scripts/plot_units_distribution.R tests/data/TSSV/gene2/units_distribution.tsv results/plots/gene2
     Rscript scripts/plot_top_structures.R tests/data/TSSV/gene2/top_structures.tsv results/plots/gene2
+    Rscript scripts/plot_breaks.R tests/data/TSSV/gene2/breaks_in_top_structures.tsv results/plots/gene2
     "
   files:
     - path: results/plots/gene2/units_distribution.png
     - path: results/plots/gene2/top_structures.png
+    - path: results/plots/gene2/breaks_in_top_structures.png
