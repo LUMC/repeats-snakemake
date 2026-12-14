@@ -1,0 +1,6 @@
+allele	reads	allele_type
+ACG(20)ACC(1)AT(1)	22	new
+ATTTTTT(1)	20	new
+ACG(20)	18	known
+ACG(20)ACC(1)	15	new
+ACG(20)ACC(1)ATTTT(1)	12	new
