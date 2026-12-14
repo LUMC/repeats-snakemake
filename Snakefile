@@ -13,7 +13,6 @@ rule all:
     input:
         expand("results/{sample}/TSSV", sample=samples),
         expand("results/{sample}/fastqc/{sample}_fastqc/summary.txt", sample=samples),
-        expand("results/{sample}/sequali/{sample}.json", sample=samples),
         expand("results/{sample}/{sample}_repeats.pdf", sample=samples),
         get_plot_outputs,
         "results/multiqc_report.html",
@@ -199,7 +198,6 @@ rule report:
 rule multiqc:
     #placeholder for MultiQC rule
     input:
-        expand("results/{sample}/sequali/{sample}.json", sample=samples.index),
         expand("results/{sample}/{sample}_fastp.json", sample=samples.index),
         expand("results/{sample}/TSSV/", sample=samples.index),
     output:

@@ -24,12 +24,13 @@
     tssv_lib=tests/config/lib.tsv
   files:
     - path: results/S01/fastqc/S01_fastqc/summary.txt
-    - path: results/S01/sequali/S01.json
-    - path: results/S01/TSSV/knownalleles.csv
-    - path: results/S01/plots/fake_gene/repeat_units.tsv
+    - path: results/S01/plots/fake_gene/units_distribution.tsv
     - path: results/S01/plots/fake_gene/top_structures.tsv
-    - path: results/S01/plots/gene2/repeat_units.tsv
+    - path: results/S01/plots/fake_gene/breaks_in_top_structures.tsv
+    - path: results/S01/plots/gene2/units_distribution.tsv
     - path: results/S01/plots/gene2/top_structures.tsv
+    - path: results/S01/plots/gene2/breaks_in_top_structures.tsv
+    - path: results/S01/S01_repeats.pdf
     - path: results/multiqc_report.html
 
 - name: mypy
