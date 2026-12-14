@@ -6,7 +6,9 @@
     --snakefile Snakefile
     --dry-run
     --configfile config/config.yaml
-    --config pepfile=tests/data/test_one_sample.tsv tssv_lib=tests/config/lib.tsv
+    --config
+    pepfile=tests/data/test_one_sample.tsv
+    tssv_lib=tests/config/lib.tsv
 
 - name: test-full-execute
   tags:
@@ -17,7 +19,9 @@
     --snakefile Snakefile
     --use-apptainer
     --configfile config/config.yaml
-    --config pepfile=tests/data/test_one_sample.tsv tssv_lib=tests/config/lib.tsv
+    --config
+    pepfile=tests/data/test_one_sample.tsv
+    tssv_lib=tests/config/lib.tsv
   files:
     - path: results/S01/fastqc/S01_fastqc/summary.txt
     - path: results/S01/sequali/S01.json
@@ -37,9 +41,15 @@
   command: |
     bash -c "
     mkdir -p tests/data/TSSV/gene1
-    Rscript scripts/plot_units_distribution.R tests/data/TSSV/gene1/units_distribution.tsv
-    Rscript scripts/plot_top_structures.R tests/data/TSSV/gene1/top_structures.tsv
-    Rscript scripts/plot_breaks.R tests/data/TSSV/gene1/breaks_in_top_structures.tsv
+    Rscript scripts/plot_units_distribution.R \
+      tests/data/TSSV/gene1/units_distribution.tsv \
+      tests/data/TSSV/gene1/units_distribution.png
+    Rscript scripts/plot_top_structures.R \
+      tests/data/TSSV/gene1/top_structures.tsv \
+      tests/data/TSSV/gene1/top_structures.png
+    Rscript scripts/plot_breaks.R \
+      tests/data/TSSV/gene1/breaks_in_top_structures.tsv \
+      tests/data/TSSV/gene1/breaks_in_top_structures.png
     "
   files:
     - path: tests/data/TSSV/gene1/units_distribution.png
@@ -52,9 +62,15 @@
   command: |
     bash -c "
     mkdir -p tests/data/TSSV/gene2
-    Rscript scripts/plot_units_distribution.R tests/data/TSSV/gene2/units_distribution.tsv
-    Rscript scripts/plot_top_structures.R tests/data/TSSV/gene2/top_structures.tsv
-    Rscript scripts/plot_breaks.R tests/data/TSSV/gene2/breaks_in_top_structures.tsv
+    Rscript scripts/plot_units_distribution.R \
+      tests/data/TSSV/gene2/units_distribution.tsv \
+      tests/data/TSSV/gene2/units_distribution.png
+    Rscript scripts/plot_top_structures.R \
+      tests/data/TSSV/gene2/top_structures.tsv \
+      tests/data/TSSV/gene2/top_structures.png
+    Rscript scripts/plot_breaks.R \
+      tests/data/TSSV/gene2/breaks_in_top_structures.tsv \
+      tests/data/TSSV/gene2/breaks_in_top_structures.png
     "
   files:
     - path: tests/data/TSSV/gene2/units_distribution.png

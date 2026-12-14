@@ -1,5 +1,5 @@
 #set document(
-  title: "Repeat tract analysis Report",
+  title: "Repeat Tract Analysis Report",
   author: "LUMC"
 )
 
@@ -40,8 +40,10 @@
 
 #v(1em)
 
+#let root-path(p) = if p.starts-with("/") { p } else { "/" + p }
+
 #let sample = sys.inputs.at("sample")
-#let qc-path = sys.inputs.at("qc_summary")
+#let qc-path = root-path(sys.inputs.at("qc_summary"))
 #let markers = json(bytes(sys.inputs.at("markers")))
 #let report-date = sys.inputs.at(
   "date",
@@ -50,7 +52,7 @@
 
 #grid(
   columns: (1fr, 1fr),
-  [Report ID: QC_#sample],
+  [Report ID: #sample],
   align(right)[Date: #report-date]
 )
 
@@ -93,8 +95,10 @@ This section summarizes the quality results from fastqc.
 
   The following plots summarize the #marker repeat analysis.
 
+  #let plot-dir = "/results/" + sample + "/plots/" + marker + "/"
+
   #align(center)[
-    #image("/results/" + sample + "/plots/" + marker + "/" + marker + "_repeat_units.png", width: 100%)
+    #image(plot-dir + "units_distribution.png", width: 100%)
     Repeat units
     #text(size: 8pt, fill: gray)[Combined repeat-length distribution]
   ]
@@ -102,7 +106,7 @@ This section summarizes the quality results from fastqc.
   #v(1em)
 
   #align(center)[
-    #image("/results/" + sample + "/plots/" + marker + "/" + marker + "_top_structures.png", width: 100%)
+    #image(plot-dir + "top_structures.png", width: 100%)
     Top structures
     #text(size: 8pt, fill: gray)[Top #marker repeat structures]
   ]
@@ -110,7 +114,7 @@ This section summarizes the quality results from fastqc.
   #v(1em)
 
   #align(center)[
-    #image("/results/" + sample + "/plots/" + marker + "/" + marker + "_top_structures_breaks.png", width: 100%)
+    #image(plot-dir + "breaks_in_top_structures.png", width: 100%)
     Break positions
     #text(size: 8pt, fill: gray)[Break positions in top structures]
   ]

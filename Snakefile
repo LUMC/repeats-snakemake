@@ -14,8 +14,9 @@ rule all:
         expand("results/{sample}/TSSV", sample=samples),
         expand("results/{sample}/fastqc/{sample}_fastqc/summary.txt", sample=samples),
         expand("results/{sample}/sequali/{sample}.json", sample=samples),
+        expand("results/{sample}/{sample}_repeats.pdf", sample=samples),
+        get_plot_outputs,
         "results/multiqc_report.html",
-        get_plot_outputs
 
 
 rule fastqc:
@@ -35,7 +36,8 @@ rule fastqc:
 
     shell:
         """
-        fastqc {input.R} --outdir=results/{wildcards.sample}/fastqc >> {log.stdout} 2>> {log.stderr}
+        fastqc {input.R} --outdir=results/{wildcards.sample}/fastqc \
+            >> {log.stdout} 2>> {log.stderr}
         unzip -p \
             results/{wildcards.sample}/fastqc/{wildcards.sample}_fastqc.zip \
             {wildcards.sample}_fastqc/summary.txt \
@@ -134,8 +136,14 @@ checkpoint run_TSSV:
 
 rule parse_tssv_outputs:
     input:
-        known=lambda wildcards: f"{checkpoints.run_TSSV.get(sample=wildcards.sample).output.tssv_dir}/{wildcards.marker}/knownalleles.csv",
-        new=lambda wildcards: f"{checkpoints.run_TSSV.get(sample=wildcards.sample).output.tssv_dir}/{wildcards.marker}/newalleles.csv",
+        known=lambda wildcards: (
+            f"{checkpoints.run_TSSV.get(sample=wildcards.sample).output.tssv_dir}"
+            f"/{wildcards.marker}/knownalleles.csv"
+        ),
+        new=lambda wildcards: (
+            f"{checkpoints.run_TSSV.get(sample=wildcards.sample).output.tssv_dir}"
+            f"/{wildcards.marker}/newalleles.csv"
+        ),
     output:
         units="results/{sample}/plots/{marker}/units_distribution.tsv",
         structures="results/{sample}/plots/{marker}/top_structures.tsv",
@@ -149,7 +157,13 @@ rule parse_tssv_outputs:
         stderr="logs/{sample}/{marker}_process_tssv_outputs.err",
     shell:
         """
-        python scripts/parse_newalleles.py {input.known:q} {input.new:q} {params.tssv_lib} {params.marker:q} {params.plots_dir:q} > {log.stdout:q} 2> {log.stderr:q}
+        python scripts/parse_newalleles.py \
+            {input.known:q} \
+            {input.new:q} \
+            {params.tssv_lib} \
+            {params.marker:q} \
+            {params.plots_dir:q} \
+            > {log.stdout:q} 2> {log.stderr:q}
         """
 
 
@@ -172,28 +186,51 @@ rule plot_tssv_outputs:
 
     shell:
         """
-        Rscript scripts/plot_units_distribution.R {input.units} {output.units} > {log.stdout} 2> {log.stderr}
-        Rscript scripts/plot_top_structures.R {input.structures} {output.structures} >> {log.stdout} 2>> {log.stderr}
-        Rscript scripts/plot_breaks.R {input.breaks} {output.breaks} >> {log.stdout} 2>> {log.stderr}
+        Rscript scripts/plot_units_distribution.R {input.units} {output.units} \
+            > {log.stdout} 2> {log.stderr}
+        Rscript scripts/plot_top_structures.R {input.structures} {output.structures} \
+            >> {log.stdout} 2>> {log.stderr}
+        Rscript scripts/plot_breaks.R {input.breaks} {output.breaks} \
+            >> {log.stdout} 2>> {log.stderr}
         """
 
 
 rule report:
-    # placeholder for report generation rule
     input:
         template="scripts/report.typ",
         qc_summary="results/{sample}/fastqc/{sample}_fastqc/summary.txt",
+        units=lambda wildcards: expand(
+            "results/{sample}/plots/{marker}/units_distribution.png",
+            sample=wildcards.sample,
+            marker=get_sample_markers(wildcards.sample),
+        ),
+        structures=lambda wildcards: expand(
+            "results/{sample}/plots/{marker}/top_structures.png",
+            sample=wildcards.sample,
+            marker=get_sample_markers(wildcards.sample),
+        ),
+        breaks=lambda wildcards: expand(
+            "results/{sample}/plots/{marker}/breaks_in_top_structures.png",
+            sample=wildcards.sample,
+            marker=get_sample_markers(wildcards.sample),
+        ),
     output:
-        pdf="results/{sample}/report/report.pdf"
+        pdf="results/{sample}/{sample}_repeats.pdf"
     params:
-        markers=lambda wildcards: json.dumps(get_sample_markers(wildcards)),
+        markers=lambda wildcards: json.dumps(
+            sorted(get_sample_markers(wildcards.sample), key=str.casefold)
+        ),
+    log:
+        stdout="logs/{sample}/{sample}_report.out",
+        stderr="logs/{sample}/{sample}_report.err"
     shell:
         """
         typst compile --root . \
             --input sample={wildcards.sample:q} \
-            --input qc_summary=/{input.qc_summary:q} \
+            --input qc_summary={input.qc_summary:q} \
             --input markers={params.markers:q} \
-            {input.template:q} {output.pdf:q}
+            {input.template:q} {output.pdf:q} \
+            > {log.stdout} 2> {log.stderr}
         """
 
 

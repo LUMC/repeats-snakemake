@@ -1,3 +1,5 @@
+import json
+
 containers = {
         'debian': 'docker://debian:latest',
         'tssv': 'docker://quay.io/biocontainers/tssv:1.2.1--py313hd978853_0',
@@ -19,34 +21,27 @@ def get_sample_input(wildcards):
 
 
 
+def get_sample_markers(sample):
+    tssv_dir = checkpoints.run_TSSV.get(sample=sample).output.tssv_dir
+    return sorted(
+        entry.name for entry in os.scandir(tssv_dir) if entry.is_dir()
+    )
+
+
 def get_plot_outputs(wildcards):
     """Plot targets for each marker produced by TSSV."""
     targets = []
     for sample in samples:
-        tssv_dir = checkpoints.run_TSSV.get(sample=sample).output.tssv_dir
-        # Scan TSSV output folder for markers
-        markers = sorted(
-            entry.name for entry in os.scandir(tssv_dir) if entry.is_dir()
-        )
+        markers = get_sample_markers(sample)
         targets += expand(
             "results/{sample}/plots/{marker}/{plot}.png",
             sample=sample,
             marker=markers,
-            plot=["repeat_units", "top_structures", "top_structures_breaks"],
+            plot=[
+                "units_distribution",
+                "top_structures",
+                "breaks_in_top_structures",
+            ],
         )
     return targets
 
-def get_processed_tssv_outputs(wildcards):
-    targets = []
-    for sample in samples:
-        tssv_dir = checkpoints.run_TSSV.get(sample=sample).output.tssv_dir
-        markers = sorted(
-            entry.name for entry in os.scandir(tssv_dir) if entry.is_dir()
-        )
-        targets += expand(
-            "results/{sample}/plots/{marker}/{tsv}.tsv",
-            sample=sample,
-            marker=markers,
-            tsv=["repeat_units", "top_structures"],
-        )
-    return targets
