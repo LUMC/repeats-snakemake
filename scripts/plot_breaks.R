@@ -18,7 +18,7 @@ if (!file.exists(input_file)) {
 }
 
 # Check required columns
-required_columns <- c("allele", "known_motifs", "unknown_motifs")
+required_columns <- c("allele", "known_motifs")
 
 output_file <- file.path(output_dir, sub("\\.tsv$", ".png", basename(input_file)))
 
@@ -40,7 +40,7 @@ if (nrow(top_struct) == 0) {
   quit(save = "no", status = 0)
 }
 
-# Parse <MOTIF>(<COUNT>) tokens from each allele into contiguous unit intervals
+# Parse <motif>(<count>) from each allele into contiguous unit intervals
 segments <- top_struct %>%
   mutate(
     known_list = str_split(coalesce(known_motifs, ""), ","),
