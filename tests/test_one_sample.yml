@@ -31,16 +31,18 @@
 - name: mypy
   command: mypy --strict --ignore-missing-imports scripts tests
 
-- name: test-plots-units-distribution
+- name: test-plots
   tags:
     - plots
   command: |
     bash -c "
     mkdir -p results/plots/gene1
     Rscript scripts/plot_units_distribution.R tests/data/TSSV/gene1/units_distribution.tsv results/plots/gene1
+    Rscript scripts/plot_top_structures.R tests/data/TSSV/gene1/top_structures.tsv results/plots/gene1
     "
   files:
     - path: results/plots/gene1/units_distribution.png
+    - path: results/plots/gene1/top_structures.png
 
 - name: test-plots-empty-input
   tags:
@@ -49,6 +51,8 @@
     bash -c "
     mkdir -p results/plots/gene2
     Rscript scripts/plot_units_distribution.R tests/data/TSSV/gene2/units_distribution.tsv results/plots/gene2
+    Rscript scripts/plot_top_structures.R tests/data/TSSV/gene2/top_structures.tsv results/plots/gene2
     "
   files:
     - path: results/plots/gene2/units_distribution.png
+    - path: results/plots/gene2/top_structures.png

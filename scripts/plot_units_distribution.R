@@ -34,6 +34,7 @@ if (nrow(allele_data) == 0) {
     theme_void() +
     labs(title = "Combined repeat-length distribution")
 } else {
+  # Maybe move this filter in python preprocessing step
   # Filtering out reads<2 otherwise too many noises
   length_i <- allele_data %>%
     filter(reads >= 2) %>%
