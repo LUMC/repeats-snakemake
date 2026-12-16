@@ -24,7 +24,13 @@ top_struct <- read_tsv(
   input_file,
   col_types = cols(.default = col_character()),
   show_col_types = FALSE
-) %>%
+)
+
+if (!all(required_columns %in% colnames(top_struct))) {
+  stop("Input file must contain: ",
+       paste(required_columns, collapse = ", "))
+}
+top_struct <- top_struct %>%
   mutate(rank = row_number())
 
 # Header-only input (no structures found): write a placeholder plot and stop

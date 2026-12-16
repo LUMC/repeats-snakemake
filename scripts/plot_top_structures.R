@@ -24,7 +24,14 @@ top_struct <- read_tsv(
   input_file,
   col_types = cols(.default = col_character()),
   show_col_types = FALSE
-) %>%
+)
+
+if (!all(required_columns %in% colnames(top_struct))) {
+  stop("Input file must contain: ",
+       paste(required_columns, collapse = ", "))
+}
+
+top_struct <- top_struct %>%
   mutate(allele = as.character(allele), reads = as.numeric(reads))
 
 # Header-only input (no body content): write a placeholder plot to avoid snakemake errors

@@ -124,5 +124,4 @@ if __name__ == "__main__":
 
     outputs = os.path.join(args.output_folder, args.marker)
 
-
     parse_alleles(args.knownalleles_csv, args.newalleles_csv, args.lib_path, args.marker, outputs)
