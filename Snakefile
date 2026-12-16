@@ -22,7 +22,8 @@ rule fastqc:
     input:
         R=lambda wildcards: get_sample_input(wildcards),
     output:
-        summary="results/{sample}/fastqc/{sample}_fastqc/summary.txt"
+        summary="results/{sample}/fastqc/{sample}_fastqc/summary.txt",
+        zip="results/{sample}/fastqc/{sample}_fastqc.zip",
     log:
         stdout="logs/{sample}/fastqc.out",
         stderr="logs/{sample}/fastqc.err"
@@ -33,10 +34,8 @@ rule fastqc:
         """
         fastqc {input.R} --outdir=results/{wildcards.sample}/fastqc \
             >> {log.stdout} 2>> {log.stderr}
-        unzip -p \
-            results/{wildcards.sample}/fastqc/*_fastqc.zip \
-            "*/summary.txt" \
-            > {output.summary}
+        [ -e "{output.zip}" ] || mv results/{wildcards.sample}/fastqc/*_fastqc.zip "{output.zip}"
+        unzip -p "{output.zip}" "*/summary.txt" > "{output.summary}"
         """
 
 
@@ -199,6 +198,7 @@ rule multiqc:
     #placeholder for MultiQC rule
     input:
         expand("results/{sample}/{sample}_fastp.json", sample=samples.index),
+        expand("results/{sample}/fastqc/{sample}_fastqc.zip", sample=samples.index),
         expand("results/{sample}/TSSV/", sample=samples.index),
     output:
         html="results/multiqc_report.html"
@@ -213,5 +213,6 @@ rule multiqc:
         mkdir -p logs
         rm -f results/multiqc_report*.html
         rm -rf results/multiqc_data*
-        multiqc {input} -o results --force > {log.stdout} 2> {log.stderr}
+        multiqc {input} -o results --force --config config/multiqc_config.yaml \
+            > {log.stdout} 2> {log.stderr}
         """
