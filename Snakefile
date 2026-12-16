@@ -113,8 +113,8 @@ rule parse_tssv_outputs:
         marker=lambda wildcards: wildcards.marker,
         tssv_lib=config.get("tssv_lib")
     log:
-        stdout="logs/{sample}/{marker}_process_tssv_outputs.out",
-        stderr="logs/{sample}/{marker}_process_tssv_outputs.err",
+        stdout="logs/{sample}/{marker}_parse_tssv_outputs.out",
+        stderr="logs/{sample}/{marker}_parse_tssv_outputs.err",
     shell:
         """
         python scripts/parse_newalleles.py \
