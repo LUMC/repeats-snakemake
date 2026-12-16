@@ -1,0 +1,12 @@
+# Show full read counts instead of millions
+read_count_multiplier: 1
+read_count_prefix: ""
+read_count_desc: "reads"
+
+long_read_count_multiplier: 1
+long_read_count_prefix: ""
+long_read_count_desc: "reads"
+
+# Use commas as thousands separators
+thousandsSep_format: ","
+decimalPoint_format: "."
