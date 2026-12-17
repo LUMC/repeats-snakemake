@@ -24,10 +24,10 @@
     tssv_lib=tests/config/lib.tsv
   files:
     - path: results/S01/fastqc/S01_fastqc/summary.txt
-    - path: results/S01/plots/fake_gene/units_distribution.tsv
+    - path: results/S01/plots/fake_gene/length_distribution.tsv
     - path: results/S01/plots/fake_gene/top_structures.tsv
     - path: results/S01/plots/fake_gene/breaks_in_top_structures.tsv
-    - path: results/S01/plots/gene2/units_distribution.tsv
+    - path: results/S01/plots/gene2/length_distribution.tsv
     - path: results/S01/plots/gene2/top_structures.tsv
     - path: results/S01/plots/gene2/breaks_in_top_structures.tsv
     - path: results/S01/S01_repeats.pdf
@@ -42,9 +42,9 @@
   command: |
     bash -c "
     mkdir -p tests/data/TSSV/gene1
-    Rscript scripts/plot_units_distribution.R \
-      tests/data/TSSV/gene1/units_distribution.tsv \
-      tests/data/TSSV/gene1/units_distribution.png
+    Rscript scripts/plot_length_distribution.R \
+      tests/data/TSSV/gene1/length_distribution.tsv \
+      tests/data/TSSV/gene1/length_distribution.png
     Rscript scripts/plot_top_structures.R \
       tests/data/TSSV/gene1/top_structures.tsv \
       tests/data/TSSV/gene1/top_structures.png
@@ -53,7 +53,7 @@
       tests/data/TSSV/gene1/breaks_in_top_structures.png
     "
   files:
-    - path: tests/data/TSSV/gene1/units_distribution.png
+    - path: tests/data/TSSV/gene1/length_distribution.png
     - path: tests/data/TSSV/gene1/top_structures.png
     - path: tests/data/TSSV/gene1/breaks_in_top_structures.png
 
@@ -63,9 +63,9 @@
   command: |
     bash -c "
     mkdir -p tests/data/TSSV/gene2
-    Rscript scripts/plot_units_distribution.R \
-      tests/data/TSSV/gene2/units_distribution.tsv \
-      tests/data/TSSV/gene2/units_distribution.png
+    Rscript scripts/plot_length_distribution.R \
+      tests/data/TSSV/gene2/length_distribution.tsv \
+      tests/data/TSSV/gene2/length_distribution.png
     Rscript scripts/plot_top_structures.R \
       tests/data/TSSV/gene2/top_structures.tsv \
       tests/data/TSSV/gene2/top_structures.png
@@ -74,6 +74,6 @@
       tests/data/TSSV/gene2/breaks_in_top_structures.png
     "
   files:
-    - path: tests/data/TSSV/gene2/units_distribution.png
+    - path: tests/data/TSSV/gene2/length_distribution.png
     - path: tests/data/TSSV/gene2/top_structures.png
     - path: tests/data/TSSV/gene2/breaks_in_top_structures.png
