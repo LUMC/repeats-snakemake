@@ -38,7 +38,7 @@ def get_plot_outputs(wildcards):
             sample=sample,
             marker=markers,
             plot=[
-                "units_distribution",
+                "length_distribution",
                 "top_structures",
                 "breaks_in_top_structures",
             ],

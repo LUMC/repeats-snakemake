@@ -30,24 +30,23 @@ def get_motifs(marker: str, lib_path: str) -> list[str]:
     return list(dict.fromkeys(raw_motifs))
 
 
-def units_sum(allele: str) -> int:
+def allele_length(allele: str, allele_type: str) -> int:
     pattern = r"(?P<motif>[A-Z]+)\((?P<count>\d+)\)"
-
-    matches = findall(pattern, allele)
-    total = 0
-    for _, count in matches:
-        total += int(count)
-    return total
-
+    if allele_type == "new":
+        return len(allele)
+    else:
+        pattern = r"(?P<motif>[A-Z]+)\((?P<count>\d+)\)"
+        return sum(len(motif) * int(count) for motif, count in findall(pattern, allele))
 
 
-def write_units_table(merged_alleles: list[tuple[str, str, str]], output_folder: str) -> None:
-    output_path = os.path.join(output_folder, "units_distribution.tsv")
+
+def write_length_table(merged_alleles: list[tuple[str, str, str]], output_folder: str) -> None:
+    output_path = os.path.join(output_folder, "length_distribution.tsv")
     with open(output_path, "w", newline="") as fout:
         writer = csv.writer(fout, delimiter="\t")
-        writer.writerow(["reads", "repeat_units", "allele_type"])
+        writer.writerow(["reads", "length", "allele_type"])
         for allele, reads, allele_type in merged_alleles:
-            repeat_units = units_sum(allele)
+            repeat_units = allele_length(allele, allele_type)
             if int(reads) > 1:
                 writer.writerow([reads, repeat_units, allele_type])
 
@@ -95,8 +94,8 @@ def parse_alleles(knownalleles_csv: str, newalleles_csv: str, lib_path: str, mar
                 reads = row["total"]
                 merged_alleles.append((allele, reads, "new"))
 
-    # write units distribution table
-    write_units_table(merged_alleles, output_folder)
+    # write length distribution table
+    write_length_table(merged_alleles, output_folder)
 
     sorted_alleles = sorted(merged_alleles, key=lambda x: int(x[1]), reverse=True)
     top_n_alleles = sorted_alleles[:TOP_N]

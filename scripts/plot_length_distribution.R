@@ -4,7 +4,7 @@ library(tidyverse)
 args <- commandArgs(trailingOnly = TRUE)
 
 if (length(args) != 2) {
-  stop("Usage: Rscript plot_units_distribution.R <input.tsv> <output.png>")
+  stop("Usage: Rscript plot_length_distribution.R <input.tsv> <output.png>")
 }
 
 # Input tsv file
@@ -18,7 +18,7 @@ if (!file.exists(input_file)) {
 allele_data <- read_tsv(input_file, show_col_types = FALSE)
 
 # Check required columns
-required_columns <- c("repeat_units", "reads", "allele_type")
+required_columns <- c("reads", "length", "allele_type")
 
 if (!all(required_columns %in% colnames(allele_data))) {
   stop("Input file must contain: ",
@@ -32,16 +32,16 @@ if (nrow(allele_data) == 0) {
     labs(title = "Combined repeat-length distribution")
 } else {
   length_i <- allele_data %>%
-    group_by(repeat_units, allele_type) %>%
+    group_by(length, allele_type) %>%
     summarise(n = sum(reads), .groups = "drop") %>%
     rename(
-      repeat_units_by_length = repeat_units,
+      length = length,
       status = allele_type
     )
 
   p_length <- ggplot(
     length_i,
-    aes(x = repeat_units_by_length, y = n, fill = status)
+    aes(x = length, y = n, fill = status)
   ) +
     geom_col(width = 0.9) +
     scale_x_continuous(breaks = scales::breaks_width(10)) +
@@ -55,7 +55,7 @@ if (nrow(allele_data) == 0) {
     guides(fill = guide_legend(nrow = 2)) +
     labs(
       title = "Combined repeat-length distribution",
-      x = "Repeat units by length",
+      x = "Repeat length",
       y = "Number of Reads",
       fill = "Status"
     )

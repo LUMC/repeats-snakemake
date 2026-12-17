@@ -98,8 +98,8 @@ This section summarizes the quality results from fastqc.
   #let plot-dir = "/results/" + sample + "/plots/" + marker + "/"
 
   #align(center)[
-    #image(plot-dir + "units_distribution.png", width: 100%)
-    Repeat units
+    #image(plot-dir + "length_distribution.png", width: 100%)
+    Repeat length
     #text(size: 8pt, fill: gray)[Combined repeat-length distribution]
   ]
 

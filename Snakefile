@@ -105,7 +105,7 @@ rule parse_tssv_outputs:
             f"/{wildcards.marker}/newalleles.csv"
         ),
     output:
-        units="results/{sample}/plots/{marker}/units_distribution.tsv",
+        length="results/{sample}/plots/{marker}/length_distribution.tsv",
         structures="results/{sample}/plots/{marker}/top_structures.tsv",
         breaks="results/{sample}/plots/{marker}/breaks_in_top_structures.tsv",
     params:
@@ -131,11 +131,11 @@ rule parse_tssv_outputs:
 
 rule plot_tssv_outputs:
     input:
-        units="results/{sample}/plots/{marker}/units_distribution.tsv",
+        length="results/{sample}/plots/{marker}/length_distribution.tsv",
         structures="results/{sample}/plots/{marker}/top_structures.tsv",
         breaks="results/{sample}/plots/{marker}/breaks_in_top_structures.tsv"
     output:
-        units="results/{sample}/plots/{marker}/units_distribution.png",
+        length="results/{sample}/plots/{marker}/length_distribution.png",
         structures="results/{sample}/plots/{marker}/top_structures.png",
         breaks="results/{sample}/plots/{marker}/breaks_in_top_structures.png"
 
@@ -148,7 +148,7 @@ rule plot_tssv_outputs:
 
     shell:
         """
-        Rscript scripts/plot_units_distribution.R {input.units} {output.units} \
+        Rscript scripts/plot_length_distribution.R {input.length} {output.length} \
             > {log.stdout} 2> {log.stderr}
         Rscript scripts/plot_top_structures.R {input.structures} {output.structures} \
             >> {log.stdout} 2>> {log.stderr}
@@ -161,8 +161,8 @@ rule report:
     input:
         template="scripts/report.typ",
         qc_summary="results/{sample}/fastqc/{sample}_fastqc/summary.txt",
-        units=lambda wildcards: expand(
-            "results/{sample}/plots/{marker}/units_distribution.png",
+        length=lambda wildcards: expand(
+            "results/{sample}/plots/{marker}/length_distribution.png",
             sample=wildcards.sample,
             marker=get_sample_markers(wildcards.sample),
         ),
