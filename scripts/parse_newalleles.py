@@ -20,19 +20,14 @@ def describe(seq: str, motifs: list[str]) -> str:
 
 
 def get_motifs(marker: str, lib_path: str) -> list[str]:
+    from tssv.tssv import parse_library
     with open(lib_path, "r") as f:
-        for line in f:
-            library_line = line.strip().split("\t")
-            print(library_line[0], len(library_line))
-            if library_line[0] == marker and len(library_line) > 3:
-                motif_parts = library_line[3:]
-                motif_parts = motif_parts[0].split(" ")
-                motifs = []
-                for motif in motif_parts:
-                    if motif.isalpha() and motif not in motifs:
-                        motifs.append(motif)
-                return motifs
+        library = parse_library(f, threshold=0)
+    if marker not in library:
         return []
+    pattern = library[marker]["reg_exp"].pattern
+    raw_motifs = findall(r"\(([A-Za-z]+)\)\{\d+,\d+\}", pattern)
+    return list(dict.fromkeys(raw_motifs))
 
 
 def units_sum(allele: str) -> int:

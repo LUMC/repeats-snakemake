@@ -115,6 +115,8 @@ rule parse_tssv_outputs:
     log:
         stdout="logs/{sample}/{marker}_parse_tssv_outputs.out",
         stderr="logs/{sample}/{marker}_parse_tssv_outputs.err",
+    container:
+        containers['tssv']
     shell:
         """
         python scripts/parse_newalleles.py \
