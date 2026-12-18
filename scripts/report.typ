@@ -23,6 +23,10 @@
   leading: 0.7em
 )
 
+#set figure(
+  numbering: "1"
+)
+
 // Report title
 #align(right)[
   #image("/config/lumc-logo.jpg", height: 32mm)
@@ -98,15 +102,19 @@ This section summarizes the quality results from fastqc.
   #let plot-dir = "/results/" + sample + "/plots/" + marker + "/"
 
   #align(center)[
-    #image(plot-dir + "length_distribution.png", width: 100%)
-    Repeat length
+    #figure(
+      image(plot-dir + "length_distribution.png", width: 100%),
+      caption: [Repeat length],
+    )
   ]
 
   #v(1em)
 
   #align(center)[
-    #image(plot-dir + "top_structures.png", width: 100%)
-    Top structures and break positions
+    #figure(
+      image(plot-dir + "top_structures.png", width: 100%),
+      caption: [Top structures],
+    )
   ]
 
   #v(1em)

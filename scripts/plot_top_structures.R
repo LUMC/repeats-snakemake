@@ -46,7 +46,7 @@ if (nrow(top_struct) == 0 || nrow(breaks_df) == 0) {
   p_empty <- ggplot() +
     annotate("text", x = 0, y = 0, label = "No repeat structures found") +
     theme_void() +
-    labs(title = "Top repeat structures") +
+    labs(title = "Top alleles") +
     theme(plot.title = element_text(hjust = 0.5))
   ggsave(output_file, p_empty, width = 12, height = 5, dpi = 300)
   quit(save = "no", status = 0)
@@ -62,11 +62,26 @@ top_struct <- top_struct %>%
 rank_levels <- rev(top_struct$rank)
 
 wrap_label <- function(s, width = 20) {
-  if (nchar(s) <= width) {
+  motifs <- str_extract_all(s, "[A-Za-z]+\\(\\d+\\)")[[1]]
+  if (length(motifs) == 0) {
     return(s)
   }
-  starts <- seq(1, nchar(s), by = width)
-  paste(substring(s, starts, starts + width - 1), collapse = "\n")
+
+  lines <- character()
+  line <- ""
+  for (motif in motifs) {
+    candidate <- if (line == "") motif else paste0(line, motif)
+    if (nchar(candidate) > width && line != "") {
+      lines <- c(lines, line)
+      line <- motif
+    } else {
+      line <- candidate
+    }
+  }
+  if (line != "") {
+    lines <- c(lines, line)
+  }
+  paste(lines, collapse = "\n")
 }
 wrapped_labels <- vapply(top_struct$allele, wrap_label, character(1))
 
@@ -82,12 +97,12 @@ p_structures <- top_struct %>%
   theme_bw() +
   theme(
     legend.position = "bottom",
-    legend.text = element_text(size = 6),
-    legend.title = element_text(size = 7)
+    legend.text = element_text(size = 10),
+    legend.title = element_text(size = 10)
   ) +
   guides(fill = guide_legend(nrow = 2)) +
   labs(
-    title = "Top repeats structures",
+    title = "Top alleles",
     x = "Number of Reads",
     y = "Top Alleles",
     fill = "Status"
@@ -153,13 +168,13 @@ p_breaks <- ggplot(segments) +
     panel.grid.major.y = element_blank(),
     panel.grid.minor.y = element_blank(),
     legend.position = "bottom",
-    legend.text = element_text(size = 6),
-    legend.title = element_text(size = 7)
+    legend.text = element_text(size = 10),
+    legend.title = element_text(size = 10)
   ) +
   guides(fill = guide_legend(nrow = 2)) +
   labs(
-    title = "Break positions in repeats",
-    x = "Position in repeats (base pairs)",
+    title = "Repeat content",
+    x = "Positions (base pairs)",
     fill = "Motif"
   )
 

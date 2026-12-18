@@ -112,8 +112,8 @@ p_breaks <- ggplot(segments) +
     panel.grid.minor.y = element_blank()
   ) +
   labs(
-    title = "Break positions in repeats",
-    x = "Position in repeats (base pairs)",
+    title = "Repeat content",
+    x = "Position (base pairs)",
     y = "Allele",
     fill = "Motif"
   )
