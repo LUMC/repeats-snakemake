@@ -100,23 +100,13 @@ This section summarizes the quality results from fastqc.
   #align(center)[
     #image(plot-dir + "length_distribution.png", width: 100%)
     Repeat length
-    #text(size: 8pt, fill: gray)[Combined repeat-length distribution]
   ]
 
   #v(1em)
 
   #align(center)[
     #image(plot-dir + "top_structures.png", width: 100%)
-    Top structures
-    #text(size: 8pt, fill: gray)[Top #marker repeat structures]
-  ]
-
-  #v(1em)
-
-  #align(center)[
-    #image(plot-dir + "breaks_in_top_structures.png", width: 100%)
-    Break positions
-    #text(size: 8pt, fill: gray)[Break positions in top structures]
+    Top structures and break positions
   ]
 
   #v(1em)

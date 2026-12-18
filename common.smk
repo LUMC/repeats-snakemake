@@ -40,7 +40,6 @@ def get_plot_outputs(wildcards):
             plot=[
                 "length_distribution",
                 "top_structures",
-                "breaks_in_top_structures",
             ],
         )
     return targets

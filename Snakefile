@@ -136,8 +136,7 @@ rule plot_tssv_outputs:
         breaks="results/{sample}/plots/{marker}/breaks_in_top_structures.tsv"
     output:
         length="results/{sample}/plots/{marker}/length_distribution.png",
-        structures="results/{sample}/plots/{marker}/top_structures.png",
-        breaks="results/{sample}/plots/{marker}/breaks_in_top_structures.png"
+        structures="results/{sample}/plots/{marker}/top_structures.png"
 
     log:
         stdout="logs/{sample}/{marker}_plot_tssv_outputs.out",
@@ -150,9 +149,8 @@ rule plot_tssv_outputs:
         """
         Rscript scripts/plot_length_distribution.R {input.length} {output.length} \
             > {log.stdout} 2> {log.stderr}
-        Rscript scripts/plot_top_structures.R {input.structures} {output.structures} \
-            >> {log.stdout} 2>> {log.stderr}
-        Rscript scripts/plot_breaks.R {input.breaks} {output.breaks} \
+        Rscript scripts/plot_top_structures.R \
+            {input.structures} {input.breaks} {output.structures} \
             >> {log.stdout} 2>> {log.stderr}
         """
 
@@ -168,11 +166,6 @@ rule report:
         ),
         structures=lambda wildcards: expand(
             "results/{sample}/plots/{marker}/top_structures.png",
-            sample=wildcards.sample,
-            marker=get_sample_markers(wildcards.sample),
-        ),
-        breaks=lambda wildcards: expand(
-            "results/{sample}/plots/{marker}/breaks_in_top_structures.png",
             sample=wildcards.sample,
             marker=get_sample_markers(wildcards.sample),
         ),

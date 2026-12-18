@@ -47,15 +47,12 @@
       tests/data/TSSV/gene1/length_distribution.png
     Rscript scripts/plot_top_structures.R \
       tests/data/TSSV/gene1/top_structures.tsv \
-      tests/data/TSSV/gene1/top_structures.png
-    Rscript scripts/plot_breaks.R \
       tests/data/TSSV/gene1/breaks_in_top_structures.tsv \
-      tests/data/TSSV/gene1/breaks_in_top_structures.png
+      tests/data/TSSV/gene1/top_structures.png
     "
   files:
     - path: tests/data/TSSV/gene1/length_distribution.png
     - path: tests/data/TSSV/gene1/top_structures.png
-    - path: tests/data/TSSV/gene1/breaks_in_top_structures.png
 
 - name: test-plots-empty-input
   tags:
@@ -68,12 +65,9 @@
       tests/data/TSSV/gene2/length_distribution.png
     Rscript scripts/plot_top_structures.R \
       tests/data/TSSV/gene2/top_structures.tsv \
-      tests/data/TSSV/gene2/top_structures.png
-    Rscript scripts/plot_breaks.R \
       tests/data/TSSV/gene2/breaks_in_top_structures.tsv \
-      tests/data/TSSV/gene2/breaks_in_top_structures.png
+      tests/data/TSSV/gene2/top_structures.png
     "
   files:
     - path: tests/data/TSSV/gene2/length_distribution.png
     - path: tests/data/TSSV/gene2/top_structures.png
-    - path: tests/data/TSSV/gene2/breaks_in_top_structures.png

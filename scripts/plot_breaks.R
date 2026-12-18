@@ -43,7 +43,7 @@ if (nrow(top_struct) == 0) {
   quit(save = "no", status = 0)
 }
 
-# Parse <motif>(<count>) from each allele into contiguous unit intervals
+# Parse <motif>(<count>) from each allele into contiguous base pair intervals
 segments <- top_struct %>%
   mutate(
     known_list = str_split(coalesce(known_motifs, ""), ","),
@@ -52,12 +52,13 @@ segments <- top_struct %>%
   unnest(tokens) %>%
   mutate(
     motif = sub("\\(\\d+\\)$", "", tokens),
-    count = as.integer(sub(".*\\((\\d+)\\)$", "\\1", tokens))
+    count = as.integer(sub(".*\\((\\d+)\\)$", "\\1", tokens)),
+    bp = nchar(motif) * count
   ) %>%
   group_by(rank) %>%
   mutate(
-    xmax = cumsum(count),
-    xmin = xmax - count
+    xmax = cumsum(bp),
+    xmin = xmax - bp
   ) %>%
   ungroup() %>%
   rowwise() %>%
@@ -103,12 +104,16 @@ p_breaks <- ggplot(segments) +
   scale_fill_manual(values = motif_colours, breaks = names(motif_colours)) +
   theme_bw() +
   theme(
+    axis.title.y = element_blank(),
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank(),
+    legend.position = "bottom",
     panel.grid.major.y = element_blank(),
     panel.grid.minor.y = element_blank()
   ) +
   labs(
     title = "Break positions in repeats",
-    x = "Position in repeats (unit number)",
+    x = "Position in repeats (base pairs)",
     y = "Allele",
     fill = "Motif"
   )
