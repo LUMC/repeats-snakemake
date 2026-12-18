@@ -10,3 +10,33 @@ long_read_count_desc: "reads"
 # Use commas as thousands separators
 thousandsSep_format: ","
 decimalPoint_format: "."
+
+
+# Show the fastp results in the general statistics section
+table_columns_visible:
+  FastQC: false
+  fastp:
+    pct_surviving: true
+    filtering_result_passed_filter_reads: true
+    pct_duplication: true
+    after_filtering_q30_rate: true
+    after_filtering_gc_content: true
+    pct_adapter: false
+
+table_columns_placement:
+  fastp:
+    pct_surviving: 10
+    filtering_result_passed_filter_reads: 20
+    pct_duplication: 30
+    after_filtering_q30_rate: 40
+    after_filtering_gc_content: 50
+
+# Hide FastQC subsections that overlap with fastp
+remove_sections:
+  - fastqc_sequence_counts
+  - fastqc_per_base_sequence_quality
+  - fastqc_per_sequence_gc_content
+  - fastqc_per_base_n_content
+  - fastqc_sequence_duplication_levels
+  - fastqc_overrepresented_sequences
+  - fastqc_top_overrepresented_sequences
