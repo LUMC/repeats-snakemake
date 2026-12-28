@@ -56,6 +56,8 @@ snakemake \
     --use-apptainer \
     --configfile config/config.yaml
 
+```
+
 ## Testing
 
 ```bash
