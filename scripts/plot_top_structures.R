@@ -178,6 +178,7 @@ p_breaks <- ggplot(segments) +
     fill = "Motif"
   )
 
+pdf(NULL)
 g1 <- ggplotGrob(p_structures)
 g2 <- ggplotGrob(p_breaks)
 g1$widths[g1$layout$l[g1$layout$name == "panel"]] <- grid::unit(1, "null")
@@ -188,3 +189,4 @@ g2$heights <- max_heights
 combined <- cbind(g1, g2, size = "first")
 
 ggsave(output_file, combined, width = 12, height = 5, dpi = 300)
+dev.off()
