@@ -111,7 +111,8 @@ rule parse_tssv_outputs:
     params:
         plots_dir="results/{sample}/plots/",
         marker=lambda wildcards: wildcards.marker,
-        tssv_lib=config.get("tssv_lib")
+        tssv_lib=config.get("tssv_lib"),
+        selection_flag=get_allele_selection_flag(config),
     log:
         stdout="logs/{sample}/{marker}_parse_tssv_outputs.out",
         stderr="logs/{sample}/{marker}_parse_tssv_outputs.err",
@@ -125,6 +126,7 @@ rule parse_tssv_outputs:
             {params.tssv_lib} \
             {params.marker:q} \
             {params.plots_dir:q} \
+            {params.selection_flag} \
             > {log.stdout:q} 2> {log.stderr:q}
         """
 

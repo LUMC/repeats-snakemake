@@ -44,3 +44,13 @@ def get_plot_outputs(wildcards):
         )
     return targets
 
+
+def get_allele_selection_flag(config):
+    cfg = config.get("allele_selection", {})
+    mode = cfg.get("mode", "top_n")
+    if mode == "percentage":
+        pct = cfg.get("percentage")
+        return f"--percentage {pct}"
+    top_n = cfg.get("top_n")
+    return f"--top-n {top_n}"
+

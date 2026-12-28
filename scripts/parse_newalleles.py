@@ -3,8 +3,6 @@ import argparse
 import os
 import csv
 
-TOP_N = 10
-
 
 def describe(seq: str, motifs: list[str]) -> str:
     if not seq:
@@ -39,7 +37,6 @@ def allele_length(allele: str, allele_type: str) -> int:
         return sum(len(motif) * int(count) for motif, count in findall(pattern, allele))
 
 
-
 def write_length_table(merged_alleles: list[tuple[str, str, str]], output_folder: str) -> None:
     output_path = os.path.join(output_folder, "length_distribution.tsv")
     with open(output_path, "w", newline="") as fout:
@@ -72,7 +69,15 @@ def write_breaks_table(top_n_alleles: list[tuple[str, str, str]], motifs: list[s
             writer.writerow([allele, motifs_str])
 
 
-def parse_alleles(knownalleles_csv: str, newalleles_csv: str, lib_path: str, marker: str, output_folder: str) -> None:
+def parse_alleles(
+    knownalleles_csv: str,
+    newalleles_csv: str,
+    lib_path: str,
+    marker: str,
+    output_folder: str,
+    top_n: int | None = None,
+    percentage: int | None = None,
+) -> None:
     merged_alleles = []
 
     # process known alleles
@@ -98,13 +103,32 @@ def parse_alleles(knownalleles_csv: str, newalleles_csv: str, lib_path: str, mar
     write_length_table(merged_alleles, output_folder)
 
     sorted_alleles = sorted(merged_alleles, key=lambda x: int(x[1]), reverse=True)
-    top_n_alleles = sorted_alleles[:TOP_N]
-
+    top_alleles = select_alleles(sorted_alleles, top_n=top_n, percentage=percentage)
     # write top structures table
-    write_top_structures_table(top_n_alleles, output_folder)
+    write_top_structures_table(top_alleles, output_folder)
 
     # write top structures breaks table
-    write_breaks_table(top_n_alleles, motifs, output_folder)
+    write_breaks_table(top_alleles, motifs, output_folder)
+
+
+def select_alleles(
+    sorted_alleles: list[tuple[str, str, str]],
+    top_n: int | None = None,
+    percentage: int | None = None,
+) -> list[tuple[str, str, str]]:
+    if percentage is not None:
+        total_reads = sum(int(reads) for _, reads, _ in sorted_alleles)
+        if total_reads == 0:
+            return []
+        reads_sum = 0
+        for i, allele in enumerate(sorted_alleles):
+            reads_sum += int(allele[1])
+            if (reads_sum / total_reads) * 100 >= percentage:
+                return sorted_alleles[: i + 1]
+        return []
+
+    n = 10 if top_n is None else top_n
+    return sorted_alleles[:n]
 
 
 if __name__ == "__main__":
@@ -114,8 +138,19 @@ if __name__ == "__main__":
     parser.add_argument("lib_path", help="Path to library file")
     parser.add_argument("marker", help="Marker name")
     parser.add_argument("output_folder", help="Output directory")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--top-n", type=int,default=None, help="Select top N alleles by read count")
+    group.add_argument("--percentage", type=int, default=None, help="Select alleles with >= X%% of total reads")
     args = parser.parse_args()
 
     outputs = os.path.join(args.output_folder, args.marker)
 
-    parse_alleles(args.knownalleles_csv, args.newalleles_csv, args.lib_path, args.marker, outputs)
+    parse_alleles(
+        args.knownalleles_csv,
+        args.newalleles_csv,
+        args.lib_path,
+        args.marker,
+        outputs,
+        top_n=args.top_n,
+        percentage=args.percentage,
+    )

@@ -14,3 +14,8 @@ quality_filtering:
 report:
   multiqc: true
   output: results/MultiQC/multiqc_report.html
+
+allele_selection:
+  mode: "percentage"  # "top_n" or "percentage"
+  top_n: 10           # used when mode == "top_n"
+  percentage: 95       # used when mode == "percentage" (0-100)
