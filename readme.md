@@ -37,7 +37,9 @@ sample_01	data/sample_01.fastq.gz
 ### Pipeline Config (`config/config.yaml`)
 
 - `pepfile`: Path to the sample sheet.
-- `tssv_lib`: Path to the TSSV library .tsv file defining markers, flanking regions and repeat motifs.
+- `tssv_lib`: Path to the TSSV library `.tsv` file defining markers, flanking regions, and repeat motifs.
+
+> **Caution:**  Motif order in the TSSV library matters: when decomposing a new allele, motifs are matched in listed order, so the first motif has the highest priority.
 
 
 ## Running the Workflow
