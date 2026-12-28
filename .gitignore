@@ -8,5 +8,5 @@ __pycache__/
 *.egg-info/
 .snakemake/
 tmp/
-config/lib.tsv
-config/samples.tsv
+config/*tsv
+.cache
